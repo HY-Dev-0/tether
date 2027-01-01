@@ -1,0 +1,41 @@
+Tether
+Copyright (c) 2026-present He Yang (贺旸, @wildfire / HY-Dev). All Rights Reserved.
+
+Proprietary License for Tether and Original Extensions
+------------------------------------------------------
+Pursuant to the final paragraph of Section 4 of the Apache License, Version 2.0,
+Tether (as a derivative work as a whole), all modifications made by He Yang
+(贺旸, @wildfire / HY-Dev), and all original code under `tether/` are proprietary
+to He Yang (贺旸, @wildfire / HY-Dev) (All Other Rights Reserved; see
+`tether/LICENSE`). End users are granted a revocable, non-exclusive,
+non-transferable, royalty-free license to download, install, and execute
+official unmodified Tether releases solely for personal development and
+evaluation. Reverse engineering, decompiling, disassembling (except where
+expressly permitted by applicable mandatory law), removing or altering
+copyright or attribution notices, redistributing, sublicensing, repackaging,
+modifying proprietary portions, or offering Tether as a commercial SaaS or
+managed hosting service is strictly prohibited without prior express written
+permission from He Yang (贺旸, @wildfire / HY-Dev).
+
+Upstream Attribution
+--------------------
+Tether incorporates and is derived from upstream Paseo components:
+  Copyright (c) 2025-present Mohamed Boudra
+  https://github.com/getpaseo/paseo
+  Licensed under the Apache License, Version 2.0 (see the root `LICENSE` file,
+  retained unmodified).
+
+Modifications
+-------------
+Notice-tagged files under `packages/server/` contain minimal IoC integration
+seams marked on line 1 with an Apache-2.0 Section 4(b) modification statement
+and He Yang (贺旸, @wildfire / HY-Dev) copyright notice. Original proprietary
+extension modules live under `tether/`.
+
+Trademarks and Non-Endorsement
+------------------------------
+"Paseo" is a trademark of its respective owner (Mohamed Boudra / Paseo).
+Per Section 6 of the Apache License, Version 2.0, this derivative work does not
+grant permission to use the Paseo trade names, trademarks, service marks, or
+product names. Tether is an independent project and is not affiliated with,
+sponsored by, or endorsed by the upstream Paseo project.

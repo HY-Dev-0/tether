@@ -1,0 +1,70 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_PATH=$0
+case "$SCRIPT_PATH" in
+  /*) ;;
+  *) SCRIPT_PATH="$(pwd)/$SCRIPT_PATH" ;;
+esac
+
+while [ -L "$SCRIPT_PATH" ]; do
+  SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd)
+  LINK_TARGET=$(readlink "$SCRIPT_PATH")
+  case "$LINK_TARGET" in
+    /*) SCRIPT_PATH="$LINK_TARGET" ;;
+    *) SCRIPT_PATH="${SCRIPT_DIR}/${LINK_TARGET}" ;;
+  esac
+done
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd)
+RESOURCES_DIR=$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd)
+
+MACOS_DIR="${RESOURCES_DIR}/../MacOS"
+MACOS_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Tether Helper (Plugin).app/Contents/MacOS/Tether Helper (Plugin)"
+
+if [ -d "${MACOS_DIR}" ]; then
+  if [ ! -x "${MACOS_HELPER_EXECUTABLE}" ]; then
+    echo "Bundled Tether Helper (Plugin) executable not found at ${MACOS_HELPER_EXECUTABLE}" >&2
+    exit 1
+  fi
+  APP_EXECUTABLE="${MACOS_HELPER_EXECUTABLE}"
+elif [ -x "${RESOURCES_DIR}/../Tether.bin" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../Tether.bin"
+elif [ -x "${RESOURCES_DIR}/../Tether" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../Tether"
+else
+  echo "Bundled Tether executable not found relative to ${RESOURCES_DIR}" >&2
+  exit 1
+fi
+
+if [ -z "${PASEO_TEST_APP_NAME:-}" ]; then
+  export PASEO_TEST_APP_NAME="Tether"
+fi
+if [ -z "${PASEO_HOME:-}" ]; then
+  if [ "${TETHER_DEV:-}" = "1" ]; then
+    export PASEO_HOME="${HOME}/.tether-dev"
+  else
+    export PASEO_HOME="${HOME}/.tether"
+  fi
+fi
+
+TETHER_DIR="${RESOURCES_DIR}/tether"
+if [ -z "${PASEO_EXT_SSH_ENTRY:-}" ] && [ -f "${TETHER_DIR}/dist/host/index.js" ]; then
+  export PASEO_EXT_SSH_ENTRY="${TETHER_DIR}/dist/host/index.js"
+fi
+if [ -z "${PASEO_EXT_PLUGIN_DIRS:-}" ] && [ -f "${TETHER_DIR}/plugin/paseo-plugin.json" ]; then
+  export PASEO_EXT_PLUGIN_DIRS="${TETHER_DIR}/plugin"
+fi
+if [ -z "${RTMUXD_LOCAL_BIN:-}" ] && [ -f "${TETHER_DIR}/dist/rtmuxd-x86_64-unknown-linux-musl" ]; then
+  export RTMUXD_LOCAL_BIN="${TETHER_DIR}/dist/rtmuxd-x86_64-unknown-linux-musl"
+fi
+
+RUNNER_PATH="${RESOURCES_DIR}/app.asar.unpacked/dist/daemon/node-entrypoint-runner.js"
+BOOTSTRAP_PATH="${TETHER_DIR}/tether-bootstrap.cjs"
+CLI_ENTRYPOINT="${RESOURCES_DIR}/app.asar/node_modules/@getpaseo/cli/dist/index.js"
+
+if [ -f "${BOOTSTRAP_PATH}" ]; then
+  exec env ELECTRON_RUN_AS_NODE=1 PASEO_NODE_ENV=production PASEO_CLI="${SCRIPT_PATH}" "${APP_EXECUTABLE}" --disable-warning=DEP0040 "${RUNNER_PATH}" node-script "${BOOTSTRAP_PATH}" --tether-cli "${CLI_ENTRYPOINT}" "$@"
+fi
+
+exec env ELECTRON_RUN_AS_NODE=1 PASEO_NODE_ENV=production PASEO_CLI="${SCRIPT_PATH}" "${APP_EXECUTABLE}" --disable-warning=DEP0040 "${RUNNER_PATH}" node-script "${CLI_ENTRYPOINT}" "$@"

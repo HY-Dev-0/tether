@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "typeRoots": ["./node_modules/@types", "../node_modules/@types"],
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmit": true
+  },
+  "include": [
+    "host/src/**/*.ts",
+    "scripts/**/*.ts",
+    "targets/standalone/**/*.ts",
+    "targets/brand/**/*.d.ts"
+  ],
+  "exclude": ["node_modules", "dist", "crates"]
+}

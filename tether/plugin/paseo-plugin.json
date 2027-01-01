@@ -1,0 +1,43 @@
+{
+  "id": "ssh-remote-hosts",
+  "name": "SSH Remote Hosts",
+  "description": "Agentless bastion SSH hosts, self-contained credential bundles, DEC-012 sync routing, and parent sandbox live migration console.",
+  "translations": {
+    "zh-CN": {
+      "name": "SSH 远端主机",
+      "description": "无代理堡垒机 SSH 主机、自包含凭据包、DEC-012 同步路由与父级沙箱热迁移控制台。"
+    },
+    "ja": {
+      "name": "SSH リモートホスト",
+      "description": "エージェントレス踏み台 SSH ホスト、自己完結型認証情報バンドル、DEC-012 同期ルーティング、親サンドボックスライブ移行コンソール。"
+    },
+    "ko": {
+      "name": "SSH 원격 호스트",
+      "description": "에이전트리스 배스천 SSH 호스트, 자체 포함 자격 증명 번들, DEC-012 동기화 라우팅 및 상위 샌드박스 실시간 마이그레이션 콘솔."
+    },
+    "es": {
+      "name": "Servidores remotos SSH",
+      "description": "Servidores bastión SSH sin agente, paquetes de credenciales autónomos, enrutamiento de sincronización DEC-012 y consola de migración en vivo."
+    },
+    "fr": {
+      "name": "Hôtes distants SSH",
+      "description": "Hôtes bastion SSH sans agent, paquets d’identifiants autonomes, routage de synchronisation DEC-012 et console de migration à chaud."
+    },
+    "pt-BR": {
+      "name": "Servidores remotos SSH",
+      "description": "Servidores bastião SSH sem agente, pacotes de credenciais independentes, roteamento de sincronização DEC-012 e console de migração ao vivo."
+    },
+    "ru": {
+      "name": "Удаленные хосты SSH",
+      "description": "Безагентные бастион-хосты SSH, автономные пакеты учетных данных, маршрутизация синхронизации DEC-012 и консоль живой миграции."
+    },
+    "ar": {
+      "name": "مضيفات SSH البعيدة",
+      "description": "مضيفات بوابة SSH دون وكيل، وحزم بيانات اعتماد مستقلة، وتوجيه مزامنة DEC-012، ووحدة تحكم للترحيل الحيّ للبيئة المعزولة."
+    }
+  },
+  "requirements": {
+    "paseo": ">=0.23.2",
+    "app": ">=0.13.0"
+  }
+}

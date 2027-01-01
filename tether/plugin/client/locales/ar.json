@@ -1,0 +1,280 @@
+{
+  "plugin": {
+    "settingsTitle": "مضيفات SSH البعيدة",
+    "sandboxTitle": "بيئة SSH المعزولة وتوجيه المزامنة",
+    "openHostsCommand": "إعدادات مضيفات SSH البعيدة",
+    "openSandboxCommand": "فتح بيئة SSH المعزولة وتوجيه المزامنة"
+  },
+  "counts": {
+    "hosts_zero": "صفر مضيفات ({{count}})",
+    "hosts_one": "مضيف واحد ({{count}})",
+    "hosts_two": "مضيفان ({{count}})",
+    "hosts_few": "{{count}} مضيفات",
+    "hosts_many": "{{count}} مضيفًا",
+    "hosts_other": "{{count}} مضيف",
+    "patches_zero": "صفر رقع مشاريع ({{count}})",
+    "patches_one": "رقعة مشروع واحدة ({{count}})",
+    "patches_two": "رقعتا مشروع ({{count}})",
+    "patches_few": "{{count}} رقع مشاريع",
+    "patches_many": "{{count}} رقعةً للمشروع",
+    "patches_other": "{{count}} رقعة مشروع",
+    "seconds_zero": "صفر ثوانٍ ({{count}})",
+    "seconds_one": "ثانية واحدة ({{count}})",
+    "seconds_two": "ثانيتان ({{count}})",
+    "seconds_few": "{{count}} ثوانٍ",
+    "seconds_many": "{{count}} ثانيةً",
+    "seconds_other": "{{count}} ثانية"
+  },
+  "parentModes": {
+    "virtual_sandbox": "بيئة أصل افتراضية معزولة",
+    "real_parent": "ربط مباشر بالمجلد الأصل الحقيقي",
+    "repo_only": "المستودع فقط"
+  },
+  "siblingPolicies": {
+    "local_sidecar": "تخزين جانبي محلي",
+    "remote_overlay": "طبقة محلية على الخادم"
+  },
+  "cipherPolicies": {
+    "auto": "تلقائي (تفضيل العتاد)",
+    "plaintext": "نص عادي"
+  },
+  "backupModes": {
+    "merge": "دمج عند الاستيراد",
+    "replace": "استبدال الكل"
+  },
+  "hosts": {
+    "screen": {
+      "title": "مضيفات SSH البعيدة",
+      "refresh": "تحديث",
+      "addHost": "إضافة مضيف",
+      "securityTip": "تُحفظ بيانات الاعتماد في خزنة محلية مشفّرة فقط؛ ولا تُعيد واجهات القائمة الأسرار كنص عادي أبدًا.",
+      "empty": "لم تتم تهيئة أي مضيفات SSH بعد.",
+      "savedMessage": "تم تشفير إعدادات المضيف وحفظها.",
+      "deletedMessage": "تم حذف المضيف.",
+      "totpPreviewTitle": "رمز TOTP المباشر ({{algorithm}})",
+      "totpRemaining": "المتبقي {{remaining}} / الدورة {{period}}",
+      "exportedUriTitle": "رابط otpauth:// المصدّر (احتفظ به بأمان)"
+    },
+    "card": {
+      "keyLabel": "المفتاح: {{value}}",
+      "passwordLabel": "كلمة المرور: {{value}}",
+      "totpLabel": "TOTP: {{value}}",
+      "roamingLabel": "التجوال: {{value}}",
+      "statusStored": "محفوظ",
+      "statusNotConfigured": "غير مضبوط",
+      "statusEnabled": "مفعّل",
+      "statusDisabled": "متوقف",
+      "edit": "تعديل",
+      "previewTotp": "معاينة الرمز",
+      "exportUri": "تصدير otpauth://",
+      "delete": "حذف"
+    },
+    "editor": {
+      "titleEdit": "تعديل مضيف SSH",
+      "titleCreate": "إضافة مضيف SSH",
+      "preserveSecretsTip": "عند تعديل مضيف موجود، يؤدي ترك المفتاح الخاص أو عبارة المرور أو كلمة المرور أو TOTP فارغًا إلى الاحتفاظ بالقيمة المحفوظة.",
+      "displayNameLabel": "الاسم المعروض",
+      "displayNamePlaceholder": "مثال: بوابة تطوير داخلية",
+      "targetLabel": "عنوان البوابة المركّب (target)",
+      "fingerprintLabel": "بصمة المضيف المثبّتة (اختياري SHA256:...)",
+      "privateKeyLabel": "المفتاح الخاص (PuTTY .ppk v2/v3 أو OpenSSH PEM)",
+      "privateKeyPlaceholder": "ألصق محتوى المفتاح الخاص (يُشفّر ويُحفظ محليًا فقط)",
+      "clearPrivateKey": "مسح المفتاح الخاص المحفوظ",
+      "passphraseLabel": "عبارة مرور المفتاح الخاص",
+      "passphrasePlaceholder": "أدخلها إذا كان المفتاح الخاص مشفّرًا",
+      "clearPassphrase": "مسح عبارة المرور المحفوظة",
+      "passwordLabel": "كلمة مرور الدخول",
+      "passwordPlaceholder": "كلمة مرور اختيارية",
+      "clearPassword": "مسح كلمة المرور المحفوظة",
+      "appendOtpLabel": "إرفاق رمز OTP تلقائيًا بنهاية كلمة المرور",
+      "totpPlaceholder": "سر Base32 أو رابط otpauth",
+      "clearTotp": "مسح TOTP المحفوظ",
+      "totpHintPlaceholder": "تلميح ترحيل متعدد الحسابات (اختياري)",
+      "previewDraftTotp": "اختبار الرمز",
+      "vfsEnabledLabel": "تفعيل المجلد المرتبط محليًا",
+      "parentModeLabel": "وضع المجلد الأصل",
+      "siblingPolicyLabel": "سياسة المجلدات الشقيقة الديناميكية",
+      "cipherPolicyLabel": "سياسة تشفير ذاكرة الكتل المؤقتة",
+      "mcpAliasLabel": "اسم مستعار محايد لخدمة الجسر",
+      "roamingEnabledLabel": "تفعيل تجوال الإعدادات الشخصية (عزل بيانات الاعتماد المحلية)",
+      "roamingDirPlaceholder": "مجلد تجوال الإعدادات المحلي (اختياري)",
+      "syncPolicyTitle": "قواعد توجيه المزامنة الافتراضية للمضيف",
+      "saving": "جارٍ الحفظ…",
+      "saveHost": "حفظ المضيف",
+      "cancel": "إلغاء"
+    }
+  },
+  "backup": {
+    "title": "نسخة احتياطية كاملة Argon2id + AES-256-GCM لبيانات الاعتماد",
+    "subtitle": "تشمل جميع بيانات اعتماد المضيفات ورقع توجيه المزامنة على مستوى المضيف والمشروع.",
+    "passwordPlaceholder": "أدخل عبارة مرور النسخة الاحتياطية (4 أحرف على الأقل)",
+    "exportButton": "تصدير النسخة الاحتياطية",
+    "importButton": "استيراد النسخة الاحتياطية",
+    "payloadPlaceholder": "الناتج المصدّر أو محتوى .enc.json المراد استيراده",
+    "exportSuccess": "تم تصدير النسخة الاحتياطية المشفّرة: {{hosts}}، {{patches}}.",
+    "importSuccess": "نجح الاستيراد ({{mode}}): يوجد الآن {{hosts}}، {{patches}}."
+  },
+  "syncPolicy": {
+    "guideTitle": "دليل المزامنة ثلاثية الحالات (أولوية ثابتة دون فرز يدوي)",
+    "priorityTip": "الأولوية الثابتة: المزامنة الثنائية الافتراضية ← القوالب المدمجة ← المربع 1 على الخادم فقط ← المربع 2 مزامنة ثنائية (استثناء) ← المربع 3 خصوصية محلية (الأعلى). تتنازل الملفات المتتبعة في Git تلقائيًا أمام القوالب المدمجة.",
+    "modes": {
+      "sync": {
+        "label": "مزامنة ثنائية فورية",
+        "summary": "الافتراضي العام؛ يتيح أيضًا استعادة ملفات محددة من مجلد متجاهَل دون تقسيم القاعدة الأصل.",
+        "examplesTip": "مثال: dist/**/*.md | docs/api.json"
+      },
+      "serverOnly": {
+        "label": "قراءة/كتابة على الخادم فقط",
+        "summary": "مناسب للاعتماديات المرتبطة بالمنصة ومخرجات البناء والسجلات والملفات المؤقتة على الخادم.",
+        "examplesTip": "مثال: node_modules/ | target/ | bin/ | *.log | my build/"
+      },
+      "localPrivate": {
+        "label": "خاص محليًا (مخفي عن الخادم)",
+        "summary": "الأعلى أولوية للمفاتيح الخاصة وأسرار الإنتاج؛ يبقى مخفيًا بصرامة حتى إن كان في Git.",
+        "examplesTip": "مثال: *.ppk | *.pem | *.key | .env.prod*"
+      }
+    },
+    "presetsTitle": "مجموعات القوالب المدمجة",
+    "presetToggleA11y": "تفعيل القالب {{label}}",
+    "expandMorePresets": "إظهار المزيد من قوالب اللغات (Python / C-Zig / JVM)",
+    "collapseMorePresets": "إخفاء قوالب اللغات الإضافية (Python / C-Zig / JVM)",
+    "presets": {
+      "core": {
+        "label": "الأمان الأساسي وسجل Git",
+        "description": "يثبّت .git على المزامنة الثنائية، ويخفي المفاتيح الخاصة، ويتجاهل المقابس المحلية وملفات PID."
+      },
+      "bunNode": {
+        "label": "Bun / Node.js الواجهة والأدوات",
+        "description": "يتجاهل مجلدات الاعتماديات الشائعة ومخرجات البناء وذاكرة التغطية."
+      },
+      "rust": {
+        "description": "يتجاهل مجلد مخرجات بناء Cargo."
+      },
+      "go": {
+        "description": "يتجاهل مخرجات البناء وملفات القياس، ويبقي vendor/ متزامنًا للبناء دون اتصال."
+      },
+      "envLogs": {
+        "label": "البيئة المحلية والسجلات",
+        "description": "يتجاهل ملفات .env*.local الخاصة بكل جهاز وسجلات التشغيل."
+      },
+      "python": {
+        "description": "اختياري: يتجاهل البيئات الافتراضية وذاكرة البايت كود وأدوات الفحص."
+      },
+      "cZig": {
+        "description": "اختياري: يتجاهل ذاكرة بناء Zig/CMake وملفات الكائنات."
+      },
+      "jvmGradle": {
+        "description": "اختياري: يتجاهل ذاكرة Gradle ومجلدات مخرجات البناء."
+      },
+      "agentRoamingAuth": {
+        "label": "حماية بيانات الاعتماد أثناء التجوال",
+        "description": "لتجوال الإعدادات الشخصية فقط: يحمي بيانات الاعتماد المحلية وملفات القفل."
+      }
+    },
+    "views": {
+      "chips": "عرض الشرائح (3 مربعات)",
+      "batch": "عرض النص المجمّع"
+    },
+    "normalizedNotice": "تم اكتشاف ترتيب قواعد غير قياسي (orderedRules). يجمع عرض المربعات الثلاثة القواعد حسب الأولوية الثابتة؛ وسيؤدي أي تعديل إلى الحفظ بالترتيب الموحّد.",
+    "boxes": {
+      "serverOnlyTitle": "المربع 1: على الخادم فقط",
+      "syncOverrideTitle": "المربع 2: مزامنة ثنائية (استثناء)",
+      "localPrivateTitle": "المربع 3: خاص محليًا (مخفي عن الخادم، الأعلى)",
+      "examplesHint": "{{examples}} (افصل باستخدام Enter أو | مع الحفاظ على المسافات وفواصل الأقواس)",
+      "empty": "لا توجد قواعد مخصصة بعد",
+      "inputPlaceholder": "أدخل القاعدة ثم اضغط Enter أو |",
+      "add": "إضافة",
+      "removeA11y": "حذف القاعدة {{label}}"
+    },
+    "batch": {
+      "title": "قواعد النص المجمّع (:server / :sync / :hide + |)",
+      "hint": "الأسطر دون بادئة تستخدم :server افتراضيًا؛ اكتب ./:foo للمسارات التي تبدأ بنقطتين؛ وتُدعم تعليقات #.",
+      "a11yLabel": "نص قواعد المزامنة المجمّع",
+      "lineError": "السطر {{line}}: {{message}}"
+    },
+    "evaluator": {
+      "title": "مقيّم المسارات الفوري",
+      "inputA11y": "مسار نسبي للاختبار",
+      "inputPlaceholder": "مثال: dist/docs/guide.md أو bin/cli.js",
+      "isDirectory": "مجلد",
+      "isGitTracked": "متتبع في Git",
+      "resolvedMode": "الوضع النهائي: {{mode}}",
+      "matchedSource": "التطابق: {{source}}",
+      "gitYieldBanner": "تنازل تلقائي لملفات Git: تنازل القالب المدمج للحفاظ على المزامنة الثنائية.",
+      "pullToLocal": "استرداد إلى الجهاز المحلي",
+      "pushToRemote": "نقل إلى الخادم"
+    },
+    "trace": {
+      "defaultReason": "الافتراضي: مزامنة ثنائية فورية",
+      "coreLockedReason": "طابق الحماية الأساسية ({{pattern}})، ومثبّت على المزامنة الثنائية",
+      "presetYieldReason": "طابق القالب «{{label}}» ({{pattern}})، لكن الملف متتبع في Git وتنازل للمزامنة الثنائية",
+      "presetMatchedReason": "طابق القالب «{{label}}» ({{pattern}}) → {{mode}}",
+      "patchMatchedReason": "طابق قاعدة مخصصة ({{pattern}}) → {{mode}}"
+    }
+  },
+  "sandbox": {
+    "title": "بيئة SSH المعزولة وتوجيه المزامنة",
+    "currentProject": "المشروع الحالي: {{name}} ({{key}})",
+    "hostContextLabel": "سياق مضيف SSH المرتبط",
+    "noHosts": "لا توجد مضيفات SSH مهيّأة.",
+    "projectPatchTitle": "رقعة توجيه المزامنة على مستوى المشروع",
+    "clear": "مسح",
+    "savePatch": "حفظ الرقعة",
+    "patchTip": "تُحفظ الرقع في الخزنة المحلية فقط ولا تكتب أي ملفات قواعد في مستودعك.",
+    "patchSaved": "تم حفظ رقعة مزامنة المشروع في الخزنة المحلية.",
+    "patchCleared": "تم مسح رقعة المزامنة المخصصة لهذا المشروع."
+  },
+  "migration": {
+    "title": "وحدة ترحيل المجلدات الحيّ Zstd LDM ثلاثية الاتجاهات",
+    "tip": "شغّل فحص Dry Run أولًا، ثم نفّذ الترحيل الحيّ من ثلاث مراحل دون فقدان بيانات مع تراجع تلقائي.",
+    "directions": {
+      "RemoteOverlayToLocalBase": "استرداد إلى الجهاز المحلي",
+      "LocalBaseToRemoteOverlay": "نقل إلى الخادم",
+      "ReleaseToExternalTarget": "نشر إلى مسار خارجي"
+    },
+    "relPathLabel": "المسار النسبي",
+    "relPathA11y": "المسار النسبي للترحيل",
+    "relPathPlaceholder": "مثال: build-cache أو dist",
+    "externalPathLabel": "المسار الخارجي الفعلي على الخادم",
+    "externalPathA11y": "المسار الهدف الخارجي",
+    "keepSnapshotLabel": "الاحتفاظ بلقطة المصدر",
+    "zstdLevelLabel": "مستوى ضغط Zstd الصريح (فارغ للتكيّف التلقائي L3-L15)",
+    "zstdLevelA11y": "مستوى ضغط Zstd",
+    "zstdLevelPlaceholder": "1–19 (اختياري)",
+    "zstdLevelInvalid": "يجب أن يكون مستوى ضغط Zstd عددًا صحيحًا بين 1 و19.",
+    "previewButton": "خطة الفحص المسبق (Dry Run)",
+    "runButton": "تنفيذ الترحيل الحيّ",
+    "runningButton": "جارٍ الترحيل…",
+    "statusCompleted": "اكتمل الترحيل الحيّ ({{id}})",
+    "statusRolledBack": "تم التراجع عن الترحيل تلقائيًا ({{id}})",
+    "statusPlanned": "تم إنشاء خطة الفحص المسبق ({{id}})",
+    "externalTargetLine": "الهدف الخارجي: {{path}}",
+    "compressionLine": "الضغط: {{strategy}}",
+    "zstdFixedStrategy": "zstd --long (128 MiB LDM، ثابت L{{level}})",
+    "zstdAdaptiveStrategy": "zstd --long (128 MiB LDM، تكيّفي L3-L15)",
+    "summaryTitle": "ملخص التنفيذ",
+    "summaryMetrics": "الملفات: {{files}} · البايتات: {{bytes}} · Zstd: L{{level}} · الكتل المهيّأة: {{chunks}}",
+    "routeSwitchLine": "تبديل المسار: {{route}}",
+    "routeRolledBack": "دون تغيير (تم التراجع)",
+    "routeExternal": "دون تغيير (نشر خارجي)",
+    "digestLine": "بصمة البيان: {{digest}}",
+    "digestPending": "لم تُنشأ",
+    "targetLocalSidecar": "المجلد الجانبي المحلي المدار",
+    "targetRemoteOverlay": "المجلد المحلي على الخادم",
+    "targetExternalDir": "المجلد الخارجي {{path}}",
+    "phaseHeader": "المرحلة {{phase}}: {{name}}",
+    "phase1Name": "نقل مسبق متدفق في الخلفية",
+    "phase1Desc": "يبث {{relPath}} إلى المنطقة المؤقتة لـ {{target}} عبر مسار Bulk منخفض الأولوية باستخدام zstd LDM دون حجب الطرفية.",
+    "phase2Name": "مزامنة التعديلات بحاجز الكتابة",
+    "phase2Desc": "يوقف الكتابة الجديدة مؤقتًا على {{relPath}}، ويدفع التغييرات المتبقية، ويعيد ربط مقابض الملفات المفتوحة.",
+    "phase3Name": "التحقق والتبديل الذري",
+    "phase3Desc": "يتحقق من البيان وبصمة XXH3_128، ويبدّل جدول التوجيه ذريًا، وينظف المنطقة المؤقتة مع تراجع تلقائي عند الخطأ.",
+    "gitTrackedWarning": "يبقى هذا المسار متزامنًا لأنه متتبع في Git؛ تحقّق من حالة شجرة العمل بعد الترحيل.",
+    "rollbackWarning": "فشل التحقق من بصمة الترحيل؛ تم التراجع عن التغييرات تلقائيًا."
+  },
+  "errors": {
+    "missingHostId": "اختر مضيف SSH الهدف قبل تشغيل الترحيل الحيّ (hostId مفقود).",
+    "missingLocalRoot": "هيّئ جذر مساحة العمل المحلية قبل تشغيل الترحيل (localRootPath أو hostRecord.vfs.localWorkspaceBaseDir مفقود).",
+    "hostOffline": "مضيف SSH الهدف غير متصل حاليًا ولا يمكنه تنفيذ الترحيل الحيّ. اتصل أولًا."
+  }
+}

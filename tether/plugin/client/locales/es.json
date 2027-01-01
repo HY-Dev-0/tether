@@ -1,0 +1,271 @@
+{
+  "plugin": {
+    "settingsTitle": "Servidores remotos SSH",
+    "sandboxTitle": "Sandbox SSH y enrutamiento de sincronización",
+    "openHostsCommand": "Configuración de servidores remotos SSH",
+    "openSandboxCommand": "Abrir sandbox SSH y enrutamiento"
+  },
+  "counts": {
+    "hosts_one": "{{count}} servidor",
+    "hosts_many": "{{count}} servidores",
+    "hosts_other": "{{count}} servidores",
+    "patches_one": "{{count}} parche de proyecto",
+    "patches_many": "{{count}} parches de proyecto",
+    "patches_other": "{{count}} parches de proyecto",
+    "seconds_one": "{{count}} segundo",
+    "seconds_many": "{{count}} segundos",
+    "seconds_other": "{{count}} segundos"
+  },
+  "parentModes": {
+    "virtual_sandbox": "Sandbox padre virtual",
+    "real_parent": "Mapeo directo del directorio padre real",
+    "repo_only": "Solo repositorio"
+  },
+  "siblingPolicies": {
+    "local_sidecar": "Almacenamiento auxiliar local",
+    "remote_overlay": "Superposición local remota"
+  },
+  "cipherPolicies": {
+    "auto": "Automático (preferir hardware)",
+    "plaintext": "Texto plano"
+  },
+  "backupModes": {
+    "merge": "Combinar importación",
+    "replace": "Reemplazar todo"
+  },
+  "hosts": {
+    "screen": {
+      "title": "Servidores remotos SSH",
+      "refresh": "Actualizar",
+      "addHost": "Añadir servidor",
+      "securityTip": "Las credenciales se guardan únicamente en un almacén local cifrado; las API de listado nunca devuelven secretos en texto plano.",
+      "empty": "Aún no hay servidores SSH configurados.",
+      "savedMessage": "Configuración del servidor cifrada y guardada.",
+      "deletedMessage": "Servidor eliminado.",
+      "totpPreviewTitle": "Código TOTP en vivo ({{algorithm}})",
+      "totpRemaining": "Restan {{remaining}} / Periodo {{period}}",
+      "exportedUriTitle": "URI otpauth:// exportado (guárdalo en un lugar seguro)"
+    },
+    "card": {
+      "keyLabel": "Clave: {{value}}",
+      "passwordLabel": "Contraseña: {{value}}",
+      "totpLabel": "TOTP: {{value}}",
+      "roamingLabel": "Itinerancia: {{value}}",
+      "statusStored": "Guardada",
+      "statusNotConfigured": "Sin configurar",
+      "statusEnabled": "Activada",
+      "statusDisabled": "Desactivada",
+      "edit": "Editar",
+      "previewTotp": "Ver código",
+      "exportUri": "Exportar otpauth://",
+      "delete": "Eliminar"
+    },
+    "editor": {
+      "titleEdit": "Editar servidor SSH",
+      "titleCreate": "Añadir servidor SSH",
+      "preserveSecretsTip": "Al editar un servidor existente, dejar vacíos la clave privada, frase de paso, contraseña o TOTP conserva el valor guardado.",
+      "displayNameLabel": "Nombre para mostrar",
+      "displayNamePlaceholder": "p. ej. Bastión de desarrollo interno",
+      "targetLabel": "Dirección compuesta de bastión (target)",
+      "fingerprintLabel": "Huella fija del servidor (opcional SHA256:...)",
+      "privateKeyLabel": "Clave privada (PuTTY .ppk v2/v3 u OpenSSH PEM)",
+      "privateKeyPlaceholder": "Pega la clave privada (se cifra y guarda solo localmente)",
+      "clearPrivateKey": "Borrar clave privada guardada",
+      "passphraseLabel": "Frase de paso de clave privada",
+      "passphrasePlaceholder": "Indícala si la clave privada está cifrada",
+      "clearPassphrase": "Borrar frase de paso guardada",
+      "passwordLabel": "Contraseña de inicio de sesión",
+      "passwordPlaceholder": "Contraseña de acceso opcional",
+      "clearPassword": "Borrar contraseña guardada",
+      "appendOtpLabel": "Añadir OTP automáticamente al final de la contraseña",
+      "totpPlaceholder": "Secreto Base32 o URI otpauth",
+      "clearTotp": "Borrar TOTP guardado",
+      "totpHintPlaceholder": "Pista de migración multicuenta (opcional)",
+      "previewDraftTotp": "Probar código",
+      "vfsEnabledLabel": "Habilitar directorio mapeado local",
+      "parentModeLabel": "Modo de directorio padre",
+      "siblingPolicyLabel": "Política dinámica para directorios hermanos",
+      "cipherPolicyLabel": "Política de cifrado de caché de bloques",
+      "mcpAliasLabel": "Alias neutral del servicio puente",
+      "roamingEnabledLabel": "Habilitar itinerancia de configuración personal (aislar credenciales locales)",
+      "roamingDirPlaceholder": "Directorio local de configuración itinerante (opcional)",
+      "syncPolicyTitle": "Reglas predeterminadas de sincronización del servidor",
+      "saving": "Guardando…",
+      "saveHost": "Guardar servidor",
+      "cancel": "Cancelar"
+    }
+  },
+  "backup": {
+    "title": "Copia completa Argon2id + AES-256-GCM de credenciales",
+    "subtitle": "Incluye todas las credenciales y los parches de sincronización de servidor y proyecto.",
+    "passwordPlaceholder": "Introduce la contraseña de respaldo (mínimo 4 caracteres)",
+    "exportButton": "Exportar respaldo",
+    "importButton": "Importar respaldo",
+    "payloadPlaceholder": "Contenido exportado o archivo .enc.json a importar",
+    "exportSuccess": "Respaldo cifrado exportado: {{hosts}}, {{patches}}.",
+    "importSuccess": "Importación completada ({{mode}}): ahora {{hosts}}, {{patches}}."
+  },
+  "syncPolicy": {
+    "guideTitle": "Guía de sincronización de tres estados (prioridad fija, sin orden manual)",
+    "priorityTip": "Prioridad fija: Sincronización bidireccional predeterminada → Preajustes integrados → Caja 1 Solo servidor → Caja 2 Bidireccional (rescate) → Caja 3 Privado local (máxima). Los archivos en Git ceden automáticamente ante los preajustes.",
+    "modes": {
+      "sync": {
+        "label": "Sincronización bidireccional en tiempo real",
+        "summary": "Predeterminado global; también recupera archivos puntuales de un directorio omitido sin dividir reglas padre.",
+        "examplesTip": "p. ej. dist/**/*.md | docs/api.json"
+      },
+      "serverOnly": {
+        "label": "Solo lectura/escritura en servidor",
+        "summary": "Ideal para dependencias ligadas a la plataforma, artefactos de compilación, registros y temporales del servidor.",
+        "examplesTip": "p. ej. node_modules/ | target/ | bin/ | *.log | my build/"
+      },
+      "localPrivate": {
+        "label": "Privado local (oculto al servidor)",
+        "summary": "Máxima prioridad para claves privadas y secretos de producción; oculto incluso si está en Git.",
+        "examplesTip": "p. ej. *.ppk | *.pem | *.key | .env.prod*"
+      }
+    },
+    "presetsTitle": "Grupos de preajustes integrados",
+    "presetToggleA11y": "Habilitar preajuste {{label}}",
+    "expandMorePresets": "Mostrar más preajustes de lenguajes (Python / C-Zig / JVM)",
+    "collapseMorePresets": "Ocultar más preajustes de lenguajes (Python / C-Zig / JVM)",
+    "presets": {
+      "core": {
+        "label": "Seguridad central e historial Git",
+        "description": "Mantiene .git en sincronización bidireccional, oculta claves privadas y omite sockets locales y PID."
+      },
+      "bunNode": {
+        "label": "Bun / Node.js Frontend y herramientas",
+        "description": "Omite dependencias comunes, compilaciones y cachés de cobertura."
+      },
+      "rust": {
+        "description": "Omite el directorio de salida de compilación de Cargo."
+      },
+      "go": {
+        "description": "Omite artefactos y perfiles; mantiene vendor/ sincronizado para compilaciones sin conexión."
+      },
+      "envLogs": {
+        "label": "Entorno local y registros",
+        "description": "Omite archivos .env*.local propios de cada equipo y registros en ejecución."
+      },
+      "python": {
+        "description": "Opcional: omite entornos virtuales y cachés de bytecode o linters."
+      },
+      "cZig": {
+        "description": "Opcional: omite cachés de Zig/CMake y archivos objeto."
+      },
+      "jvmGradle": {
+        "description": "Opcional: omite cachés de Gradle y directorios de compilación."
+      },
+      "agentRoamingAuth": {
+        "label": "Protección de credenciales en itinerancia",
+        "description": "Solo para itinerancia de configuración personal: protege credenciales locales y archivos de bloqueo."
+      }
+    },
+    "views": {
+      "chips": "Vista de etiquetas (3 cajas)",
+      "batch": "Vista de texto plano por lotes"
+    },
+    "normalizedNotice": "Se detectó un orden no estándar (orderedRules). La vista de 3 cajas agrupa por prioridad fija; editar cualquier etiqueta guarda en el orden normalizado.",
+    "boxes": {
+      "serverOnlyTitle": "Caja 1: Solo servidor",
+      "syncOverrideTitle": "Caja 2: Sincronización bidireccional (rescate)",
+      "localPrivateTitle": "Caja 3: Privado local (oculto al servidor, máxima)",
+      "examplesHint": "{{examples}} (Separa con Enter o |; conserva espacios y comas entre llaves)",
+      "empty": "Sin reglas personalizadas",
+      "inputPlaceholder": "Escribe una regla y pulsa Enter o |",
+      "add": "Añadir",
+      "removeA11y": "Eliminar regla {{label}}"
+    },
+    "batch": {
+      "title": "Reglas en texto plano por lotes (:server / :sync / :hide + |)",
+      "hint": "Las líneas sin prefijo usan :server por defecto; usa ./:foo si empiezan por dos puntos; se admiten comentarios #.",
+      "a11yLabel": "Texto de reglas de sincronización por lotes",
+      "lineError": "Línea {{line}}: {{message}}"
+    },
+    "evaluator": {
+      "title": "Evaluador de rutas en vivo",
+      "inputA11y": "Ruta relativa de prueba",
+      "inputPlaceholder": "p. ej. dist/docs/guide.md o bin/cli.js",
+      "isDirectory": "Es directorio",
+      "isGitTracked": "Seguido por Git",
+      "resolvedMode": "Modo final: {{mode}}",
+      "matchedSource": "Coincidencia: {{source}}",
+      "gitYieldBanner": "Cesión automática de Git: se omitió el preajuste para mantener la sincronización bidireccional.",
+      "pullToLocal": "Traer al equipo local",
+      "pushToRemote": "Mover al servidor"
+    },
+    "trace": {
+      "defaultReason": "Predeterminado: sincronización bidireccional en tiempo real",
+      "coreLockedReason": "Coincidió protección central ({{pattern}}), bloqueado en sincronización bidireccional",
+      "presetYieldReason": "Coincidió preajuste \"{{label}}\" ({{pattern}}), pero el archivo está en Git y cede a sincronización bidireccional",
+      "presetMatchedReason": "Coincidió preajuste \"{{label}}\" ({{pattern}}) → {{mode}}",
+      "patchMatchedReason": "Coincidió regla personalizada ({{pattern}}) → {{mode}}"
+    }
+  },
+  "sandbox": {
+    "title": "Sandbox SSH y enrutamiento de sincronización",
+    "currentProject": "Proyecto actual: {{name}} ({{key}})",
+    "hostContextLabel": "Contexto de servidor SSH asociado",
+    "noHosts": "No hay servidores SSH configurados.",
+    "projectPatchTitle": "Parche de sincronización a nivel de proyecto",
+    "clear": "Limpiar",
+    "savePatch": "Guardar parche",
+    "patchTip": "Los parches se guardan solo en el almacén local y nunca escriben archivos de reglas en tu repositorio.",
+    "patchSaved": "Parche de sincronización del proyecto guardado en el almacén local.",
+    "patchCleared": "Se eliminó el parche personalizado de este proyecto."
+  },
+  "migration": {
+    "title": "Consola de migración en vivo Zstd LDM en 3 direcciones",
+    "tip": "Ejecuta primero una comprobación Dry Run y luego la migración sin pérdidas en tres fases con reversión automática.",
+    "directions": {
+      "RemoteOverlayToLocalBase": "Traer al equipo local",
+      "LocalBaseToRemoteOverlay": "Mover al servidor",
+      "ReleaseToExternalTarget": "Publicar en ruta externa"
+    },
+    "relPathLabel": "Ruta relativa",
+    "relPathA11y": "Ruta relativa de migración",
+    "relPathPlaceholder": "p. ej. build-cache o dist",
+    "externalPathLabel": "Ruta externa real en el servidor",
+    "externalPathA11y": "Ruta de destino externa",
+    "keepSnapshotLabel": "Conservar instantánea de origen",
+    "zstdLevelLabel": "Nivel explícito de compresión Zstd (vacío para L3-L15 adaptable)",
+    "zstdLevelA11y": "Nivel de compresión Zstd",
+    "zstdLevelPlaceholder": "1–19 (opcional)",
+    "zstdLevelInvalid": "El nivel de compresión Zstd debe ser un entero entre 1 y 19.",
+    "previewButton": "Plan previo (Dry Run)",
+    "runButton": "Ejecutar migración en vivo",
+    "runningButton": "Migrando…",
+    "statusCompleted": "Migración en vivo completada ({{id}})",
+    "statusRolledBack": "Migración revertida automáticamente ({{id}})",
+    "statusPlanned": "Plan previo generado ({{id}})",
+    "externalTargetLine": "Destino externo: {{path}}",
+    "compressionLine": "Compresión: {{strategy}}",
+    "zstdFixedStrategy": "zstd --long (128 MiB LDM, fijo L{{level}})",
+    "zstdAdaptiveStrategy": "zstd --long (128 MiB LDM, adaptable L3-L15)",
+    "summaryTitle": "Resumen de ejecución",
+    "summaryMetrics": "Archivos: {{files}} · Bytes: {{bytes}} · Zstd: L{{level}} · Bloques precargados: {{chunks}}",
+    "routeSwitchLine": "Cambio de ruta: {{route}}",
+    "routeRolledBack": "Sin cambios (revertido)",
+    "routeExternal": "Sin cambios (publicación externa)",
+    "digestLine": "Resumen de manifiesto: {{digest}}",
+    "digestPending": "Sin generar",
+    "targetLocalSidecar": "directorio auxiliar local administrado",
+    "targetRemoteOverlay": "directorio local en el servidor",
+    "targetExternalDir": "directorio externo {{path}}",
+    "phaseHeader": "Fase {{phase}}: {{name}}",
+    "phase1Name": "Pretransferencia en segundo plano",
+    "phase1Desc": "Transmite {{relPath}} al área temporal de {{target}} por el carril Bulk con zstd LDM sin bloquear la terminal.",
+    "phase2Name": "Puesta al día con barrera de escritura",
+    "phase2Desc": "Pausa brevemente las escrituras nuevas en {{relPath}}, sincroniza los deltas pendientes y reasocia los manejadores abiertos.",
+    "phase3Name": "Verificación y cambio atómico",
+    "phase3Desc": "Verifica el manifiesto y la firma XXH3_128, cambia la tabla de rutas de forma atómica y limpia los temporales; revierte si falla.",
+    "gitTrackedWarning": "La ruta sigue sincronizada porque está en Git; comprueba el estado del árbol de trabajo tras la migración.",
+    "rollbackWarning": "Falló la verificación del manifiesto; los cambios se revirtieron automáticamente."
+  },
+  "errors": {
+    "missingHostId": "Selecciona un servidor SSH de destino antes de ejecutar la migración en vivo (falta hostId).",
+    "missingLocalRoot": "Configura la raíz local del espacio de trabajo antes de ejecutar la migración (falta localRootPath o hostRecord.vfs.localWorkspaceBaseDir).",
+    "hostOffline": "El servidor SSH de destino está desconectado y no puede ejecutar la migración en vivo. Conéctate primero."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "tether",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "beads": "bun scripts/beads.ts",
+    "probe": "bun scripts/ssh-probe.ts",
+    "probe:dual-fuse": "bun scripts/ssh-dual-session-fuse-probe.ts",
+    "build:host": "bun build host/src/index.ts --outfile dist/host/index.js --target node --format esm --minify --external ssh2",
+    "build:wasm": "bun scripts/build-plugin-wasm.ts",
+    "build:native": "bun scripts/build-tether-core.ts --native-only",
+    "build:core": "bun scripts/build-tether-core.ts",
+    "build:rtmuxd": "bun scripts/build-rtmuxd-linux.ts",
+    "build:desktop": "bun scripts/build-desktop.ts",
+    "build:desktop:dir": "bun scripts/build-desktop.ts --dir",
+    "build:standalone": "bun scripts/build-standalone.ts",
+    "bench:linux-spawn": "bun scripts/bench-linux-large-heap-spawn.ts",
+    "release:fetch-core": "bun scripts/release-fetch-core.ts",
+    "release:ferry": "bun scripts/release-ferry.ts",
+    "release:export-public": "bun scripts/export-public-release-repo.ts",
+    "test:ci-linux-fuse": "bun scripts/ci-linux-sshd-fuse-e2e.ts",
+    "test:ci-ui-smoke": "bun scripts/ci-ui-smoke-e2e.ts",
+    "audit:i18n": "bun scripts/audit-i18n.ts",
+    "typecheck": "bun check --no-script && tsgo -p tsconfig.plugin.json --noEmit",
+    "lint": "bun lint --no-script --max-warnings=0 host scripts plugin targets/brand/brand-web-ui.cjs targets/standalone targets/desktop/tether-bootstrap.cjs targets/desktop/after-pack.cjs vitest.config.ts",
+    "fmt": "bun fmt --no-script host scripts plugin targets/brand/brand-web-ui.cjs targets/brand/brand-web-ui.d.ts targets/brand/i18n-patches targets/ci/github-tether-release.yml targets/ci/github-tether-ci-smoke.yml targets/standalone targets/desktop/tether-bootstrap.cjs targets/desktop/after-pack.cjs targets/desktop/electron-builder.tether.yml crates/Cargo.toml crates/tether-host-core/Cargo.toml package.json tsconfig.json tsconfig.plugin.json vitest.config.ts AGENTS.md docs",
+    "fmt:check": "bun fmt --no-script --check host scripts plugin targets/brand/brand-web-ui.cjs targets/brand/brand-web-ui.d.ts targets/brand/i18n-patches targets/ci/github-tether-release.yml targets/ci/github-tether-ci-smoke.yml targets/standalone targets/desktop/tether-bootstrap.cjs targets/desktop/after-pack.cjs targets/desktop/electron-builder.tether.yml crates/Cargo.toml crates/tether-host-core/Cargo.toml package.json tsconfig.json tsconfig.plugin.json vitest.config.ts AGENTS.md docs",
+    "test": "bun test",
+    "check": "bun check --no-script && tsgo -p tsconfig.plugin.json --noEmit && bun lint --no-script --max-warnings=0 host scripts plugin targets/brand/brand-web-ui.cjs targets/standalone targets/desktop/tether-bootstrap.cjs targets/desktop/after-pack.cjs vitest.config.ts"
+  },
+  "dependencies": {
+    "ssh2": "2.0.0"
+  },
+  "devDependencies": {
+    "@types/ssh2": "1.15.6"
+  },
+  "engines": {
+    "bun": ">=1.5.0",
+    "node": ">=22.16.0"
+  }
+}

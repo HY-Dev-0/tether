@@ -1,0 +1,28 @@
+# Build outputs & dependencies
+node_modules/
+/dist/
+crates/target/
+
+# Sensitive credentials & encrypted vaults
+**/*.ppk
+**/*.key
+**/*.enc.json
+**/vault.enc.json
+**/master.key
+
+# Desktop packaging & runtime state
+/release/
+targets/desktop/out/
+.tether/
+.tether-dev/
+
+# Sandbox mirrors & temporary directories
+**/*.ws/
+.tmp/
+tmp/
+
+# Plugin compiler & Zig caches
+plugin/paseo-plugin.bundles.json
+**/*.timestamp-*
+**/.zig-cache/
+**/zig-out/
