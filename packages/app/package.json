@@ -70,7 +70,7 @@
     "@lezer/javascript": "1.5.4",
     "@lezer/json": "1.0.3",
     "@lezer/lr": "1.4.8",
-    "@lezer/markdown": "1.6.3",
+    "@lezer/markdown": "1.8.3",
     "@lezer/php": "1.0.5",
     "@lezer/python": "1.1.18",
     "@lezer/rust": "1.0.2",
