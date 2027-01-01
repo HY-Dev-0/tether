@@ -165,7 +165,7 @@
     "node-pty": "1.2.0-beta.15",
     "openai": "6.44.0",
     "p-limit": "7.3.0",
-    "p-memoize": "8.0.0",
+    "p-memoize": "9.0.0",
     "p-throttle": "8.1.0",
     "parse5": "7.3.0",
     "pino": "10.3.1",
