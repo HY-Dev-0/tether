@@ -116,7 +116,7 @@ jobs:
           echo "$OUT" | grep -q '"nativeCoreLoaded":true'
 
       - name: Upload private obfuscation source maps (internal short retention only)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: private-maps-${{ matrix.label }}
           path: tether/release/private/*.private.map*
@@ -271,7 +271,7 @@ jobs:
           fi
 
       - name: Upload public build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: public-${{ matrix.label }}
           path: tether/release/public/*
