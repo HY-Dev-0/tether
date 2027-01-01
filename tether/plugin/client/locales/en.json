@@ -1,0 +1,268 @@
+{
+  "plugin": {
+    "settingsTitle": "SSH Remote Hosts",
+    "sandboxTitle": "SSH Sandbox & Sync Routing",
+    "openHostsCommand": "SSH Remote Host Settings",
+    "openSandboxCommand": "Open SSH Sandbox & Sync Routing"
+  },
+  "counts": {
+    "hosts_one": "{{count}} host",
+    "hosts_other": "{{count}} hosts",
+    "patches_one": "{{count}} project patch",
+    "patches_other": "{{count}} project patches",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds"
+  },
+  "parentModes": {
+    "virtual_sandbox": "Virtual parent sandbox",
+    "real_parent": "Direct real parent mapping",
+    "repo_only": "Repository only"
+  },
+  "siblingPolicies": {
+    "local_sidecar": "Local sidecar storage",
+    "remote_overlay": "Remote local overlay"
+  },
+  "cipherPolicies": {
+    "auto": "Auto (prefer hardware)",
+    "plaintext": "Plaintext"
+  },
+  "backupModes": {
+    "merge": "Merge import",
+    "replace": "Replace all"
+  },
+  "hosts": {
+    "screen": {
+      "title": "SSH Remote Hosts",
+      "refresh": "Refresh",
+      "addHost": "Add Host",
+      "securityTip": "Credentials are stored only in an encrypted local vault; list APIs never return plaintext secrets.",
+      "empty": "No SSH hosts configured yet.",
+      "savedMessage": "Host configuration encrypted and saved.",
+      "deletedMessage": "Host deleted.",
+      "totpPreviewTitle": "Live TOTP Code ({{algorithm}})",
+      "totpRemaining": "Remaining {{remaining}} / Period {{period}}",
+      "exportedUriTitle": "Exported otpauth:// URI (keep it safe)"
+    },
+    "card": {
+      "keyLabel": "Key: {{value}}",
+      "passwordLabel": "Password: {{value}}",
+      "totpLabel": "TOTP: {{value}}",
+      "roamingLabel": "Roaming: {{value}}",
+      "statusStored": "Stored",
+      "statusNotConfigured": "Not set",
+      "statusEnabled": "Enabled",
+      "statusDisabled": "Off",
+      "edit": "Edit",
+      "previewTotp": "Preview code",
+      "exportUri": "Export otpauth://",
+      "delete": "Delete"
+    },
+    "editor": {
+      "titleEdit": "Edit SSH Host",
+      "titleCreate": "Add SSH Host",
+      "preserveSecretsTip": "When editing an existing host, leaving private key, passphrase, password, or TOTP blank keeps the stored value.",
+      "displayNameLabel": "Display Name",
+      "displayNamePlaceholder": "e.g. Internal Dev Bastion",
+      "targetLabel": "Composite Bastion Target (target)",
+      "fingerprintLabel": "Pinned Host Key Fingerprint (optional SHA256:...)",
+      "privateKeyLabel": "Private Key (PuTTY .ppk v2/v3 or OpenSSH PEM)",
+      "privateKeyPlaceholder": "Paste private key content (encrypted and stored locally only)",
+      "clearPrivateKey": "Clear stored private key",
+      "passphraseLabel": "Private Key Passphrase",
+      "passphrasePlaceholder": "Enter if the private key is encrypted",
+      "clearPassphrase": "Clear stored passphrase",
+      "passwordLabel": "Login Password",
+      "passwordPlaceholder": "Optional login password",
+      "clearPassword": "Clear stored password",
+      "appendOtpLabel": "Automatically append OTP to password",
+      "totpPlaceholder": "Base32 secret or otpauth URI",
+      "clearTotp": "Clear stored TOTP",
+      "totpHintPlaceholder": "Multi-account migration hint (optional)",
+      "previewDraftTotp": "Test code",
+      "vfsEnabledLabel": "Enable local mapped directory",
+      "parentModeLabel": "Parent Directory Mode",
+      "siblingPolicyLabel": "Dynamic Sibling Directory Policy",
+      "cipherPolicyLabel": "Block Cache Encryption Policy",
+      "mcpAliasLabel": "Neutral Bridge Service Alias",
+      "roamingEnabledLabel": "Enable personal config roaming (isolate in-place credentials)",
+      "roamingDirPlaceholder": "Local roaming config directory (optional)",
+      "syncPolicyTitle": "Host-Level Default Sync Routing Rules",
+      "saving": "Saving…",
+      "saveHost": "Save Host",
+      "cancel": "Cancel"
+    }
+  },
+  "backup": {
+    "title": "Argon2id + AES-256-GCM Full Credential Backup",
+    "subtitle": "Includes all host credentials plus host-level and project-level sync routing patches.",
+    "passwordPlaceholder": "Enter backup passphrase (min 4 characters)",
+    "exportButton": "Export Backup",
+    "importButton": "Import Backup",
+    "payloadPlaceholder": "Exported payload or .enc.json content to import",
+    "exportSuccess": "Encrypted backup exported: {{hosts}}, {{patches}}.",
+    "importSuccess": "Import succeeded ({{mode}}): {{hosts}}, {{patches}}."
+  },
+  "syncPolicy": {
+    "guideTitle": "Three-State Sync Guide (Fixed Priority, No Manual Sorting)",
+    "priorityTip": "Fixed priority: Default two-way sync → Built-in presets → Box 1 Server-only → Box 2 Two-way sync (rescue override) → Box 3 Local private (highest). Git-tracked files automatically yield against built-in presets.",
+    "modes": {
+      "sync": {
+        "label": "Two-way real-time sync",
+        "summary": "Global default; also rescues a few files from a skipped directory back into sync without splitting parent rules.",
+        "examplesTip": "e.g. dist/**/*.md | docs/api.json"
+      },
+      "serverOnly": {
+        "label": "Server-only read/write",
+        "summary": "Ideal for platform-bound dependencies, build outputs, runtime logs, and server-local temporary files.",
+        "examplesTip": "e.g. node_modules/ | target/ | bin/ | *.log | my build/"
+      },
+      "localPrivate": {
+        "label": "Local private (hidden from server)",
+        "summary": "Highest priority for private keys and production secrets; strictly hidden even if tracked in Git.",
+        "examplesTip": "e.g. *.ppk | *.pem | *.key | .env.prod*"
+      }
+    },
+    "presetsTitle": "Built-in Preset Groups",
+    "presetToggleA11y": "Enable preset {{label}}",
+    "expandMorePresets": "Show more language presets (Python / C-Zig / JVM)",
+    "collapseMorePresets": "Hide more language presets (Python / C-Zig / JVM)",
+    "presets": {
+      "core": {
+        "label": "Core Security & Git History",
+        "description": "Locks .git to two-way sync, hides private keys, and skips local sockets and PID files."
+      },
+      "bunNode": {
+        "label": "Bun / Node.js Frontend & Tooling",
+        "description": "Skips common dependency folders, bundle outputs, and coverage caches."
+      },
+      "rust": {
+        "description": "Skips the Cargo build output directory."
+      },
+      "go": {
+        "description": "Skips build artifacts and profiling files; keeps vendor/ synced for offline builds."
+      },
+      "envLogs": {
+        "label": "Local Env & Logs",
+        "description": "Skips machine-specific .env*.local files and runtime logs."
+      },
+      "python": {
+        "description": "Optional: skips virtual environments and bytecode/checker caches."
+      },
+      "cZig": {
+        "description": "Optional: skips Zig/CMake build caches and object files."
+      },
+      "jvmGradle": {
+        "description": "Optional: skips Gradle caches and build output directories."
+      },
+      "agentRoamingAuth": {
+        "label": "Roaming In-Place Credential Guard",
+        "description": "For personal config roaming only: protects target-machine credentials and lock files."
+      }
+    },
+    "views": {
+      "chips": "Three-Box Chip View",
+      "batch": "Batch Plaintext View"
+    },
+    "normalizedNotice": "Non-standard rule order (orderedRules) detected. The three-box chip view groups rules by fixed priority; editing any chip saves in normalized three-box order.",
+    "boxes": {
+      "serverOnlyTitle": "Box 1: Server-only read/write",
+      "syncOverrideTitle": "Box 2: Two-way sync (rescue override)",
+      "localPrivateTitle": "Box 3: Local private (hidden from server, highest priority)",
+      "examplesHint": "{{examples}} (Split by Enter or |; preserves spaces and brace commas)",
+      "empty": "No custom rules yet",
+      "inputPlaceholder": "Enter rule and press Enter or |",
+      "add": "Add",
+      "removeA11y": "Remove rule {{label}}"
+    },
+    "batch": {
+      "title": "Batch Plaintext Rules (:server / :sync / :hide + | separator)",
+      "hint": "Lines without a prefix default to :server; write ./:foo for paths starting with a colon; # comments are supported.",
+      "a11yLabel": "Batch sync rules text",
+      "lineError": "Line {{line}}: {{message}}"
+    },
+    "evaluator": {
+      "title": "Live Path Evaluator",
+      "inputA11y": "Sample relative path",
+      "inputPlaceholder": "e.g. dist/docs/guide.md or bin/cli.js",
+      "isDirectory": "Is directory",
+      "isGitTracked": "Git-tracked",
+      "resolvedMode": "Resolved mode: {{mode}}",
+      "matchedSource": "Matched: {{source}}",
+      "gitYieldBanner": "Git-tracked auto-yield: built-in preset skip yielded to preserve two-way sync.",
+      "pullToLocal": "Pull back to local",
+      "pushToRemote": "Offload to server"
+    },
+    "trace": {
+      "defaultReason": "Default: two-way real-time sync",
+      "coreLockedReason": "Matched core protection ({{pattern}}), locked to two-way sync",
+      "presetYieldReason": "Matched preset \"{{label}}\" ({{pattern}}), yielded because the file is Git-tracked",
+      "presetMatchedReason": "Matched preset \"{{label}}\" ({{pattern}}) → {{mode}}",
+      "patchMatchedReason": "Matched custom rule ({{pattern}}) → {{mode}}"
+    }
+  },
+  "sandbox": {
+    "title": "SSH Sandbox & Sync Routing",
+    "currentProject": "Current project: {{name}} ({{key}})",
+    "hostContextLabel": "Associated SSH Host Context",
+    "noHosts": "No configured SSH hosts.",
+    "projectPatchTitle": "Project-Level Sync Routing Patch",
+    "clear": "Clear",
+    "savePatch": "Save Patch",
+    "patchTip": "Patches are stored only in the local vault and never write rule files into your repository.",
+    "patchSaved": "Project sync patch saved to local vault.",
+    "patchCleared": "Custom sync patch cleared for this project."
+  },
+  "migration": {
+    "title": "Three-Way Zstd LDM Live Directory Migration Console",
+    "tip": "Run a Dry Run preflight first, then execute lossless three-phase live migration with automatic rollback via an online SSH daemon.",
+    "directions": {
+      "RemoteOverlayToLocalBase": "Pull to local",
+      "LocalBaseToRemoteOverlay": "Offload to server",
+      "ReleaseToExternalTarget": "Release to external path"
+    },
+    "relPathLabel": "Relative Path",
+    "relPathA11y": "Migration relative path",
+    "relPathPlaceholder": "e.g. build-cache or dist",
+    "externalPathLabel": "Real External Target Path on Server",
+    "externalPathA11y": "External target path",
+    "keepSnapshotLabel": "Keep source snapshot",
+    "zstdLevelLabel": "Explicit Zstd Compression Level (blank for adaptive L3-L15)",
+    "zstdLevelA11y": "Zstd compression level",
+    "zstdLevelPlaceholder": "1–19 (optional)",
+    "zstdLevelInvalid": "Zstd compression level must be an integer between 1 and 19.",
+    "previewButton": "Preflight plan (Dry Run)",
+    "runButton": "Run Live Migration",
+    "runningButton": "Migrating…",
+    "statusCompleted": "Live migration completed ({{id}})",
+    "statusRolledBack": "Live migration rolled back ({{id}})",
+    "statusPlanned": "Preflight plan generated ({{id}})",
+    "externalTargetLine": "External target: {{path}}",
+    "compressionLine": "Compression: {{strategy}}",
+    "zstdFixedStrategy": "zstd --long (128 MiB LDM, fixed L{{level}})",
+    "zstdAdaptiveStrategy": "zstd --long (128 MiB LDM, adaptive L3-L15)",
+    "summaryTitle": "Execution Summary",
+    "summaryMetrics": "Files: {{files}} · Bytes: {{bytes}} · Zstd: L{{level}} · Warmed chunks: {{chunks}}",
+    "routeSwitchLine": "Route switch: {{route}}",
+    "routeRolledBack": "Unchanged (rolled back)",
+    "routeExternal": "Unchanged (external release)",
+    "digestLine": "Manifest digest: {{digest}}",
+    "digestPending": "Not generated",
+    "targetLocalSidecar": "local managed sidecar directory",
+    "targetRemoteOverlay": "remote local overlay directory",
+    "targetExternalDir": "external directory {{path}}",
+    "phaseHeader": "Phase {{phase}}: {{name}}",
+    "phase1Name": "Background streaming pre-transfer",
+    "phase1Desc": "Stream {{relPath}} to {{target}} staging via Bulk low-priority lane with zstd LDM without blocking terminal I/O.",
+    "phase2Name": "Write-barrier catch-up",
+    "phase2Desc": "Briefly pause new writes on {{relPath}}, flush dirty deltas, and rebind open file handles.",
+    "phase3Name": "Verify and atomic flip",
+    "phase3Desc": "Verify manifest and XXH3_128 digest, then atomically flip the routing table and clean up staging; auto-rollback on error.",
+    "gitTrackedWarning": "This path currently stays synced because it is Git-tracked; verify working tree status after migration.",
+    "rollbackWarning": "Migration digest verification failed; changes were automatically rolled back."
+  },
+  "errors": {
+    "missingHostId": "Select a target SSH host before running live migration (missing hostId).",
+    "missingLocalRoot": "Configure a local workspace root before running live migration (missing localRootPath or hostRecord.vfs.localWorkspaceBaseDir).",
+    "hostOffline": "Target SSH host is offline and cannot run live migration. Connect first."
+  }
+}

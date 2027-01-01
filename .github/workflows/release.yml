@@ -1,0 +1,498 @@
+# Tether dual-repo signed release workflow template (DEC-021).
+# Placed as .github/workflows/release.yml in the public GitHub release repo only.
+name: Tether Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 0.1.0)"
+        required: true
+        type: string
+      core_sha256:
+        description: "Pinned 64-char lowercase SHA-256 of tether-core-<ver>.tar.gz"
+        required: true
+        type: string
+      core_url:
+        description: "Optional HTTPS override URL for tether-core-<ver>.tar.gz (e.g. ferry prerelease downloadUrl)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-sign:
+    name: Build (${{ matrix.label }})
+    needs: cache-core
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux-x64
+            standalone_name: tether-linux-x64
+            desktop_args: --linux --x64
+          - os: windows-latest
+            label: win32-x64
+            standalone_name: tether-win32-x64.exe
+            desktop_args: --win --x64
+          - os: macos-latest
+            label: darwin-arm64
+            standalone_name: tether-darwin-arm64
+            desktop_args: --mac --arm64
+
+    env:
+      VERSION: ${{ inputs.version }}
+      CORE_SHA256: ${{ inputs.core_sha256 }}
+      CORE_URL_OVERRIDE: ${{ inputs.core_url }}
+      TETHER_CORE_DIST_BASE_URL: ${{ vars.TETHER_CORE_DIST_BASE_URL || 'https://cnb.cool/HY-Dev/tether-core-dist/-/releases/download' }}
+      WINDOWS_SIGNING_ENABLED: ${{ vars.WINDOWS_SIGNING_ENABLED }}
+      APPLE_SIGNING_ENABLED: ${{ vars.APPLE_SIGNING_ENABLED }}
+      ONNXRUNTIME_NODE_INSTALL: "skip"
+      NPM_CONFIG_AUDIT: "false"
+      NPM_CONFIG_FUND: "false"
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+
+    steps:
+      - name: Validate workflow dispatch inputs
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ && "$VERSION" != *..* ]]
+          [[ "$CORE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          URL_RE='^https://[][A-Za-z0-9._~:/?#@!$&'\''()*+,=%-]+$'
+          if [ -n "${CORE_URL_OVERRIDE:-}" ]; then
+            [[ "$CORE_URL_OVERRIDE" =~ $URL_RE && "$CORE_URL_OVERRIDE" != *@* ]]
+          else
+            [[ "${TETHER_CORE_DIST_BASE_URL:-}" =~ ^https:// && "${TETHER_CORE_DIST_BASE_URL:-}" =~ $URL_RE && "${TETHER_CORE_DIST_BASE_URL:-}" != *@* ]]
+          fi
+          echo "cache_key=tether-core-${VERSION}-${CORE_SHA256}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure Windows Defender exclusions
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          [string[]]$paths = @(
+            $env:GITHUB_WORKSPACE,
+            $env:RUNNER_TEMP,
+            $env:TEMP
+          ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
+          try {
+            if ($paths.Count -gt 0) { Add-MpPreference -ExclusionPath $paths }
+          } catch {
+            Write-Warning "Add-MpPreference -ExclusionPath failed: $($_.Exception.Message)"
+          }
+          try {
+            Add-MpPreference -ExclusionProcess @("node.exe", "bun.exe", "git.exe", "esbuild.exe")
+          } catch {
+            Write-Warning "Add-MpPreference -ExclusionProcess failed: $($_.Exception.Message)"
+          }
+
+      - name: Checkout release repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
+      - name: Install dependencies and build upstream artifacts
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build:app-deps
+          npm run build:server:clean
+          (cd packages/app && NODE_OPTIONS="--max-old-space-size=4096" npx expo export --platform web)
+          rm -rf packages/server/dist/server/web-ui
+          mkdir -p packages/server/dist/server
+          cp -R packages/app/dist packages/server/dist/server/web-ui
+          node scripts/precompress-assets.mjs packages/server/dist/server/web-ui
+          (cd tether && bun install --frozen-lockfile && bun run build:host)
+
+      - name: Restore verified tether-core from GitHub Actions Cache
+        uses: actions/cache/restore@v4
+        with:
+          path: tether/.core-cache
+          key: ${{ steps.validate.outputs.cache_key }}
+          enableCrossOsArchive: true
+
+      - name: Fetch and verify pinned tether-core tarball from CNB
+        shell: bash
+        run: |
+          set -euo pipefail
+          CORE_URL="${CORE_URL_OVERRIDE:-${TETHER_CORE_DIST_BASE_URL}/tether-v${VERSION}/tether-core-${VERSION}.tar.gz}"
+          cd tether
+          trap 'rm -rf .core-cache' EXIT
+          if [ "${RUNNER_OS:-}" = "Linux" ]; then
+            mkdir -p release/public
+            if [ -z "${CORE_URL_OVERRIDE:-}" ] && [ -f ".core-cache/tether-core-${VERSION}.tar.gz" ]; then
+              bun scripts/release-fetch-core.ts \
+                --local-tarball ".core-cache/tether-core-${VERSION}.tar.gz" \
+                --sha256 "${CORE_SHA256}" \
+                --save-core-dir release/public
+            else
+              bun scripts/release-fetch-core.ts \
+                --url "$CORE_URL" \
+                --sha256 "${CORE_SHA256}" \
+                --save-core-dir release/public
+            fi
+          else
+            if [ -z "${CORE_URL_OVERRIDE:-}" ] && [ -f ".core-cache/tether-core-${VERSION}.tar.gz" ]; then
+              bun scripts/release-fetch-core.ts \
+                --local-tarball ".core-cache/tether-core-${VERSION}.tar.gz" \
+                --sha256 "${CORE_SHA256}"
+            else
+              bun scripts/release-fetch-core.ts \
+                --url "$CORE_URL" \
+                --sha256 "${CORE_SHA256}"
+            fi
+          fi
+          rm -rf .core-cache
+          if [ "${RUNNER_OS:-}" = "macOS" ]; then
+            shopt -s nullglob
+            for ADDON in dist/native/*.darwin-*.node; do
+              codesign --force --sign - "$ADDON"
+            done
+          fi
+
+      - name: Build Standalone Mode 1+3 Bun AOT binary (obfuscated)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tether
+          mkdir -p release/public release/private
+          BIN="release/public/${{ matrix.standalone_name }}"
+          bun scripts/build-standalone.ts \
+            --obfuscate \
+            --out "$BIN" \
+            --private-map-out "release/private/${{ matrix.standalone_name }}.private.map"
+          if [ "${RUNNER_OS:-}" = "macOS" ]; then
+            codesign --force --sign - "$BIN"
+          fi
+          BIN_ABS="$(pwd)/$BIN"
+          TEST_DIR="$(mktemp -d)"
+          if command -v cygpath >/dev/null 2>&1; then
+            TEST_HOME="$(cygpath -m "$TEST_DIR/home")"
+          else
+            TEST_HOME="$TEST_DIR/home"
+          fi
+          OUT="$(cd "$TEST_DIR" && PASEO_HOME="$TEST_HOME" "$BIN_ABS" --tether-standalone-selftest)"
+          rm -rf "$TEST_DIR"
+          echo "$OUT"
+          echo "$OUT" | grep -q '"aotMode":true'
+          echo "$OUT" | grep -q '"nativeCoreLoaded":true'
+
+      - name: Upload private obfuscation source maps (internal short retention only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-maps-${{ matrix.label }}
+          path: tether/release/private/*.private.map*
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Run real Linux sshd + FUSE + dual-session E2E gate
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends openssh-server fuse3 && sudo mkdir -p -m 0755 /run/sshd
+          (cd tether && bun scripts/ci-linux-sshd-fuse-e2e.ts --require-fuse)
+
+      - name: Run Standalone UI smoke E2E (Playwright + DaemonClient)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tether
+          bun -e 'import { findBrowserExecutable } from "./scripts/ci-ui-smoke-e2e.ts"; process.exit(findBrowserExecutable() ? 0 : 1)' || (cd .. && npx playwright install chromium)
+          bun scripts/ci-ui-smoke-e2e.ts --mode=standalone --binary "release/public/${{ matrix.standalone_name }}"
+
+      - name: Build Electron Web UI and desktop main bundle
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf packages/app/dist
+          (cd packages/app && NODE_OPTIONS="--max-old-space-size=4096" npx cross-env PASEO_WEB_PLATFORM=electron npx expo export --platform web)
+          node scripts/precompress-assets.mjs packages/app/dist
+          npm run build:main --workspace=@getpaseo/desktop
+
+      - name: Setup macOS signing keychain
+        if: runner.os == 'macOS' && vars.APPLE_SIGNING_ENABLED == 'true'
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/tether-cert.p12"' EXIT
+          KEYCHAIN="$RUNNER_TEMP/tether-signing.keychain-db"
+          echo "$MACOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/tether-cert.p12"
+          chmod 600 "$RUNNER_TEMP/tether-cert.p12"
+          security create-keychain -p "$MACOS_CERT_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$MACOS_CERT_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/tether-cert.p12" -k "$KEYCHAIN" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$MACOS_CERT_PASSWORD" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          IDENTITIES_OUT="$(security find-identity -v -p codesigning "$KEYCHAIN")"
+          IDENTITY="$(printf '%s\n' "$IDENTITIES_OUT" | sed -n 's/.*"\(.*\)".*/\1/p;q')"
+          [ -n "$IDENTITY" ]
+          CSC_STRIPPED_NAME="$(printf '%s' "$IDENTITY" | sed -E 's/^(Developer ID Application|Developer ID Installer|3rd Party Mac Developer Application|3rd Party Mac Developer Installer):[[:space:]]*//')"
+          [ -n "$CSC_STRIPPED_NAME" ]
+          {
+            echo "CODESIGN_IDENTITY=$IDENTITY"
+            echo "CSC_NAME=$CSC_STRIPPED_NAME"
+            echo "CSC_KEYCHAIN=$KEYCHAIN"
+          } >> "$GITHUB_ENV"
+
+      - name: Build Desktop Electron Mode 4 artifacts
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ vars.APPLE_SIGNING_ENABLED == 'true' && 'true' || 'false' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd tether
+          bun scripts/build-desktop.ts ${{ matrix.desktop_args }}
+          for FILE in release/*.exe release/*.dmg release/*.zip release/*.AppImage release/*.deb release/*.tar.gz; do
+            cp "$FILE" release/public/
+          done
+
+      - name: Sign Windows artifacts (Azure Artifact Signing / signtool)
+        if: runner.os == 'Windows' && vars.WINDOWS_SIGNING_ENABLED == 'true'
+        uses: azure/trusted-signing-action@v0.5.14
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          trusted-signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE }}
+          files-folder: tether/release/public
+          files-folder-filter: "*.exe"
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Sign and notarize macOS artifacts (Developer ID + entitlements)
+        if: runner.os == 'macOS' && vars.APPLE_SIGNING_ENABLED == 'true'
+        env:
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/standalone.zip"; rm -rf "$RUNNER_TEMP"/tether-zip-*' EXIT
+          [ -n "${CODESIGN_IDENTITY:-}" ]
+          [ -n "${CSC_KEYCHAIN:-}" ]
+          printf "%s" "$APPLE_API_PRIVATE_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+          STANDALONE="tether/release/public/${{ matrix.standalone_name }}"
+          codesign --force --options runtime --timestamp \
+            --keychain "$CSC_KEYCHAIN" \
+            --entitlements tether/targets/standalone/entitlements.mac.plist \
+            --sign "$CODESIGN_IDENTITY" \
+            "$STANDALONE"
+          codesign --verify --verbose=2 "$STANDALONE"
+          ditto -c -k --keepParent "$STANDALONE" "$RUNNER_TEMP/standalone.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/standalone.zip" \
+            --key "$RUNNER_TEMP/AuthKey.p8" \
+            --key-id "$APPLE_API_KEY_ID" \
+            --issuer "$APPLE_API_ISSUER_ID" \
+            --wait
+          for DMG in tether/release/public/*.dmg; do
+            [ -f "$DMG" ] || continue
+            codesign --force --timestamp --keychain "$CSC_KEYCHAIN" --sign "$CODESIGN_IDENTITY" "$DMG"
+            codesign --verify --verbose=2 "$DMG"
+            xcrun notarytool submit "$DMG" \
+              --key "$RUNNER_TEMP/AuthKey.p8" \
+              --key-id "$APPLE_API_KEY_ID" \
+              --issuer "$APPLE_API_ISSUER_ID" \
+              --wait
+            xcrun stapler staple "$DMG"
+          done
+          for ZIP in tether/release/public/*.zip; do
+            [ -f "$ZIP" ] || continue
+            ZIP_DIR="$(mktemp -d "$RUNNER_TEMP/tether-zip-XXXXXX")"
+            ditto -x -k "$ZIP" "$ZIP_DIR"
+            codesign --verify --deep --strict "$ZIP_DIR/Tether.app"
+            xcrun notarytool submit "$ZIP" \
+              --key "$RUNNER_TEMP/AuthKey.p8" \
+              --key-id "$APPLE_API_KEY_ID" \
+              --issuer "$APPLE_API_ISSUER_ID" \
+              --wait
+            xcrun stapler staple "$ZIP_DIR/Tether.app"
+            ditto -c -k --sequesterRsrc --keepParent "$ZIP_DIR/Tether.app" "$ZIP"
+            rm -rf "$ZIP_DIR"
+          done
+
+      - name: Reject leaked source maps or PDB files from public upload
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find tether/release/public -type f \( -name '*.map' -o -name '*.map.js' -o -name '*.pdb' \) | grep -q .; then
+            echo "ERROR: Forbidden debug/map file found in public release directory" >&2
+            exit 1
+          fi
+
+      - name: Upload public build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-${{ matrix.label }}
+          path: tether/release/public/*
+          if-no-files-found: error
+
+      - name: Cleanup macOS signing keychain
+        if: always() && runner.os == 'macOS' && vars.APPLE_SIGNING_ENABLED == 'true'
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/tether-cert.p12" "$RUNNER_TEMP/AuthKey.p8"
+          security delete-keychain "$RUNNER_TEMP/tether-signing.keychain-db" || true
+
+  publish-release:
+    name: Attest and Publish GitHub Release
+    needs: build-and-sign
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ inputs.version }}
+      CORE_SHA256: ${{ inputs.core_sha256 }}
+    steps:
+      - name: Validate workflow dispatch inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ && "$VERSION" != *..* ]]
+          [[ "$CORE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+
+      - name: Download public artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: public-*
+          path: dist-public
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist-public
+          if find . -type f \( -name '*.map' -o -name '*.map.js' -o -name '*.pdb' \) | grep -q .; then
+            echo "ERROR: Forbidden debug/map file in release bundle" >&2
+            exit 1
+          fi
+          sha256sum * > SHA256SUMS
+
+      - name: Attest build provenance (OIDC SLSA)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist-public/*"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="tether-v${VERSION}"
+          if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist-public/* --repo "$GH_REPO" --clobber
+            if [[ "$VERSION" == *-* ]]; then
+              gh release edit "$TAG" --repo "$GH_REPO" --draft=false --prerelease=true --title "Tether v${VERSION}"
+            else
+              gh release edit "$TAG" --repo "$GH_REPO" --draft=false --prerelease=false --title "Tether v${VERSION}"
+            fi
+          else
+            if [[ "$VERSION" == *-* ]]; then
+              gh release create "$TAG" dist-public/* --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --title "Tether v${VERSION}" --generate-notes
+            else
+              gh release create "$TAG" dist-public/* --repo "$GH_REPO" --target "$GITHUB_SHA" --title "Tether v${VERSION}" --generate-notes
+            fi
+          fi
+
+  cache-core:
+    name: Cache verified tether-core in GitHub Actions Cache
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      CORE_SHA256: ${{ inputs.core_sha256 }}
+      CORE_URL_OVERRIDE: ${{ inputs.core_url }}
+      TETHER_CORE_DIST_BASE_URL: ${{ vars.TETHER_CORE_DIST_BASE_URL || 'https://cnb.cool/HY-Dev/tether-core-dist/-/releases/download' }}
+    steps:
+      - name: Validate workflow dispatch inputs
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ && "$VERSION" != *..* ]]
+          [[ "$CORE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          URL_RE='^https://[][A-Za-z0-9._~:/?#@!$&'\''()*+,=%-]+$'
+          if [ -n "${CORE_URL_OVERRIDE:-}" ]; then
+            [[ "$CORE_URL_OVERRIDE" =~ $URL_RE && "$CORE_URL_OVERRIDE" != *@* ]]
+          else
+            [[ "${TETHER_CORE_DIST_BASE_URL:-}" =~ ^https:// && "${TETHER_CORE_DIST_BASE_URL:-}" =~ $URL_RE && "${TETHER_CORE_DIST_BASE_URL:-}" != *@* ]]
+          fi
+          echo "cache_key=tether-core-${VERSION}-${CORE_SHA256}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout release repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
+      - name: Restore or save tether-core cache
+        id: core-cache
+        uses: actions/cache@v4
+        with:
+          path: tether/.core-cache
+          key: ${{ steps.validate.outputs.cache_key }}
+          enableCrossOsArchive: true
+
+      - name: Fetch or verify pinned tether-core tarball for cache
+        env:
+          CACHE_HIT: ${{ steps.core-cache.outputs.cache-hit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP_DEST="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DEST"' EXIT
+          if [ -z "${CORE_URL_OVERRIDE:-}" ] && [ "${CACHE_HIT:-}" = "true" ] && [ -f "tether/.core-cache/tether-core-${VERSION}.tar.gz" ]; then
+            (cd tether && bun scripts/release-fetch-core.ts \
+              --local-tarball ".core-cache/tether-core-${VERSION}.tar.gz" \
+              --sha256 "$CORE_SHA256" \
+              --dest "$TMP_DEST")
+            exit 0
+          fi
+          rm -rf tether/.core-cache
+          mkdir -p tether/.core-cache
+          SRC_URL="${CORE_URL_OVERRIDE:-${TETHER_CORE_DIST_BASE_URL}/tether-v${VERSION}/tether-core-${VERSION}.tar.gz}"
+          (cd tether && bun scripts/release-fetch-core.ts \
+            --url "$SRC_URL" \
+            --sha256 "$CORE_SHA256" \
+            --dest "$TMP_DEST" \
+            --save-core-dir ".core-cache")

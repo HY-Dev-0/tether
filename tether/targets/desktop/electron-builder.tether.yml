@@ -1,0 +1,94 @@
+npmRebuild: false
+appId: hydev.tether
+productName: Tether
+executableName: Tether
+copyright: "Copyright (c) 2026-present He Yang (贺旸, @wildfire / HY-Dev). All Rights Reserved."
+protocols:
+  - name: Tether agent link
+    schemes:
+      - tether
+extraMetadata:
+  name: tether-desktop
+  productName: Tether
+  desktopName: Tether.desktop
+  author:
+    name: "He Yang (贺旸, @wildfire / HY-Dev)"
+  main: dist/tether-bootstrap.cjs
+afterPack: ../../tether/targets/desktop/after-pack.cjs
+directories:
+  output: ../../tether/release
+files:
+  - dist/**/*
+  - "!**/*.map"
+  - "!node_modules/@getpaseo/*/src/**"
+  - "!node_modules/@getpaseo/**/*.test.*"
+  - "!node_modules/@getpaseo/**/*.spec.*"
+  - "!node_modules/@getpaseo/server/dist/server/web-ui/**"
+  - "!node_modules/@getpaseo/server/dist/server/builtin-plugins/**"
+  - "!node_modules/@getpaseo/*/.debug/**"
+  - "!node_modules/@getpaseo/*/.tasks/**"
+  - "!node_modules/@getpaseo/*/conversations/**"
+  - "!node_modules/@getpaseo/*/test-results/**"
+asarUnpack:
+  - dist/daemon/node-entrypoint-runner.js
+  - node_modules/@getpaseo/server/dist/server/terminal/shell-integration/**/*
+extraResources:
+  - from: ../server/dist/server/builtin-plugins
+    to: builtin-plugins
+  - from: ../app/dist
+    to: app-dist
+  - from: assets/editor-targets
+    to: editor-target-icons
+publish: []
+mac:
+  artifactName: "Tether-${version}-${arch}.${ext}"
+  minimumSystemVersion: "13.0.0"
+  category: public.app-category.developer-tools
+  icon: ../../tether/targets/brand/assets/icon.png
+  hardenedRuntime: true
+  sign: ./scripts/mac-sign.js
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.inherit.plist
+  extraResources:
+    - from: ../../tether/targets/brand/assets/icon.png
+      to: icon.png
+  target:
+    - dmg
+    - zip
+linux:
+  category: Development
+  icon: ../../tether/targets/brand/assets/icon.png
+  artifactName: "Tether-${version}-${arch}.${ext}"
+  maintainer: "He Yang (贺旸, @wildfire / HY-Dev) <support@hydev.local>"
+  vendor: "He Yang (贺旸, @wildfire / HY-Dev)"
+  extraResources:
+    - from: ../../tether/targets/brand/assets/icon.png
+      to: icon.png
+  target:
+    - AppImage
+    - deb
+    - tar.gz
+deb:
+  afterInstall: scripts/linux-sandbox/after-install.tpl
+appImage:
+  executableArgs: ["--class=Tether"]
+  artifactName: "Tether-${arch}.${ext}"
+win:
+  artifactName: "Tether-Setup-${version}-${arch}.${ext}"
+  icon: ../../tether/targets/brand/assets/icon.ico
+  extraResources:
+    - from: ../../tether/targets/brand/assets/icon.ico
+      to: icon.ico
+    - from: ../../tether/targets/brand/assets/icon.png
+      to: icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true

@@ -1,0 +1,265 @@
+{
+  "plugin": {
+    "settingsTitle": "SSH リモートホスト",
+    "sandboxTitle": "SSH サンドボックスと同期ルーティング",
+    "openHostsCommand": "SSH リモートホスト設定",
+    "openSandboxCommand": "SSH サンドボックスと同期ルーティングを開く"
+  },
+  "counts": {
+    "hosts_other": "{{count}} 台のホスト",
+    "patches_other": "{{count}} 件のプロジェクトパッチ",
+    "seconds_other": "{{count}} 秒"
+  },
+  "parentModes": {
+    "virtual_sandbox": "仮想親サンドボックス",
+    "real_parent": "実親ディレクトリの直接マップ",
+    "repo_only": "リポジトリのみ"
+  },
+  "siblingPolicies": {
+    "local_sidecar": "ローカルサイドカー保存",
+    "remote_overlay": "リモートローカルオーバーレイ"
+  },
+  "cipherPolicies": {
+    "auto": "自動（ハードウェア優先）",
+    "plaintext": "平文"
+  },
+  "backupModes": {
+    "merge": "マージインポート",
+    "replace": "すべて置換"
+  },
+  "hosts": {
+    "screen": {
+      "title": "SSH リモートホスト",
+      "refresh": "更新",
+      "addHost": "ホストを追加",
+      "securityTip": "認証情報は暗号化されたローカル保管庫にのみ保存され、一覧 API が平文の秘密情報を返すことはありません。",
+      "empty": "SSH ホストはまだ設定されていません。",
+      "savedMessage": "ホスト設定を暗号化して保存しました。",
+      "deletedMessage": "ホストを削除しました。",
+      "totpPreviewTitle": "リアルタイム TOTP コード（{{algorithm}}）",
+      "totpRemaining": "残り {{remaining}} / 周期 {{period}}",
+      "exportedUriTitle": "エクスポートされた otpauth:// URI（厳重に保管してください）"
+    },
+    "card": {
+      "keyLabel": "鍵：{{value}}",
+      "passwordLabel": "パスワード：{{value}}",
+      "totpLabel": "TOTP：{{value}}",
+      "roamingLabel": "ローミング：{{value}}",
+      "statusStored": "保存済み",
+      "statusNotConfigured": "未設定",
+      "statusEnabled": "有効",
+      "statusDisabled": "オフ",
+      "edit": "編集",
+      "previewTotp": "コードをプレビュー",
+      "exportUri": "otpauth:// をエクスポート",
+      "delete": "削除"
+    },
+    "editor": {
+      "titleEdit": "SSH ホストを編集",
+      "titleCreate": "SSH ホストを追加",
+      "preserveSecretsTip": "既存のホストを編集する際、秘密鍵・パスフレーズ・パスワード・TOTP を空欄にすると保存済みの値が保持されます。",
+      "displayNameLabel": "表示名",
+      "displayNamePlaceholder": "例：社内開発用踏み台サーバー",
+      "targetLabel": "複合踏み台アドレス（target）",
+      "fingerprintLabel": "固定ホストキー指紋（任意 SHA256:...）",
+      "privateKeyLabel": "秘密鍵（PuTTY .ppk v2/v3 または OpenSSH PEM）",
+      "privateKeyPlaceholder": "秘密鍵の内容を貼り付け（ローカルのみ暗号化保存）",
+      "clearPrivateKey": "保存済みの秘密鍵をクリア",
+      "passphraseLabel": "秘密鍵パスフレーズ",
+      "passphrasePlaceholder": "秘密鍵が暗号化されている場合に入力",
+      "clearPassphrase": "保存済みのパスフレーズをクリア",
+      "passwordLabel": "ログインパスワード",
+      "passwordPlaceholder": "任意のログインパスワード",
+      "clearPassword": "保存済みのパスワードをクリア",
+      "appendOtpLabel": "パスワード末尾に OTP を自動付加",
+      "totpPlaceholder": "Base32 シークレットまたは otpauth URI",
+      "clearTotp": "保存済みの TOTP をクリア",
+      "totpHintPlaceholder": "複数アカウント移行ヒント（任意）",
+      "previewDraftTotp": "コードを試算",
+      "vfsEnabledLabel": "ローカルマップディレクトリを有効化",
+      "parentModeLabel": "親ディレクトリモード",
+      "siblingPolicyLabel": "動的兄弟ディレクトリポリシー",
+      "cipherPolicyLabel": "ブロックキャッシュ暗号化ポリシー",
+      "mcpAliasLabel": "中立ブリッジサービスエイリアス",
+      "roamingEnabledLabel": "個人設定ローミングを有効化（既存認証情報を自動隔離）",
+      "roamingDirPlaceholder": "ローカルローミング設定ディレクトリ（任意）",
+      "syncPolicyTitle": "ホスト既定の同期ルーティングルール",
+      "saving": "保存中…",
+      "saveHost": "ホストを保存",
+      "cancel": "キャンセル"
+    }
+  },
+  "backup": {
+    "title": "Argon2id + AES-256-GCM 完全認証情報バックアップ",
+    "subtitle": "全ホストの認証情報とホスト別・プロジェクト別の同期ルーティングパッチを含みます。",
+    "passwordPlaceholder": "バックアップパスフレーズを入力（4 文字以上）",
+    "exportButton": "バックアップをエクスポート",
+    "importButton": "バックアップをインポート",
+    "payloadPlaceholder": "エクスポート結果またはインポートする .enc.json の内容",
+    "exportSuccess": "暗号化バックアップをエクスポートしました：{{hosts}}、{{patches}}。",
+    "importSuccess": "インポートに成功しました（{{mode}}）：合計 {{hosts}}、{{patches}}。"
+  },
+  "syncPolicy": {
+    "guideTitle": "3 状態同期ガイド（優先度固定・手動並べ替え不要）",
+    "priorityTip": "固定優先度：既定の双方向同期 → 組み込みプリセット → ボックス 1 サーバー専用 → ボックス 2 双方向同期（例外救済）→ ボックス 3 ローカル非公開（最優先）。Git 追跡ファイルは組み込みプリセットのスキップから自動で譲歩します。",
+    "modes": {
+      "sync": {
+        "label": "双方向リアルタイム同期",
+        "summary": "グローバル既定です。親ルールを分割せず、スキップ対象ディレクトリ内の一部ファイルだけを同期に戻すこともできます。",
+        "examplesTip": "例：dist/**/*.md | docs/api.json"
+      },
+      "serverOnly": {
+        "label": "サーバー専用読み書き",
+        "summary": "プラットフォーム依存パッケージ、ビルド成果物、実行ログ、サーバー側一時ファイルに適しています。",
+        "examplesTip": "例：node_modules/ | target/ | bin/ | *.log | my build/"
+      },
+      "localPrivate": {
+        "label": "ローカル非公開（サーバーから隠蔽）",
+        "summary": "最優先です。秘密鍵や本番環境シークレット向けで、Git 追跡下でも厳格に隠蔽します。",
+        "examplesTip": "例：*.ppk | *.pem | *.key | .env.prod*"
+      }
+    },
+    "presetsTitle": "組み込みプリセットグループ",
+    "presetToggleA11y": "プリセット {{label}} を有効化",
+    "expandMorePresets": "さらに言語プリセットを表示（Python / C-Zig / JVM）",
+    "collapseMorePresets": "言語プリセットを折りたたむ（Python / C-Zig / JVM）",
+    "presets": {
+      "core": {
+        "label": "コアセキュリティと Git 履歴",
+        "description": ".git を双方向同期に固定し、秘密鍵を隠し、ローカルソケットと PID をスキップします。"
+      },
+      "bunNode": {
+        "label": "Bun / Node.js フロントエンドとツール",
+        "description": "一般的な依存ディレクトリ、ビルド出力、カバレッジキャッシュをスキップします。"
+      },
+      "rust": {
+        "description": "Cargo のビルド出力ディレクトリをスキップします。"
+      },
+      "go": {
+        "description": "ビルド成果物とプロファイルファイルをスキップし、オフラインビルドのため vendor/ は同期します。"
+      },
+      "envLogs": {
+        "label": "ローカル環境とログ",
+        "description": "端末ごとの .env*.local ファイルと実行ログをスキップします。"
+      },
+      "python": {
+        "description": "任意：仮想環境およびバイトコード／検証キャッシュをスキップします。"
+      },
+      "cZig": {
+        "description": "任意：Zig/CMake のビルドキャッシュとオブジェクトファイルをスキップします。"
+      },
+      "jvmGradle": {
+        "description": "任意：Gradle のキャッシュとビルド出力ディレクトリをスキップします。"
+      },
+      "agentRoamingAuth": {
+        "label": "ローミング元の認証情報保護",
+        "description": "個人設定ローミング専用：対象マシンの認証情報とロックファイルを保護します。"
+      }
+    },
+    "views": {
+      "chips": "3 ボックスチップ表示",
+      "batch": "一括プレーンテキスト表示"
+    },
+    "normalizedNotice": "非標準のルール順序（orderedRules）を検出しました。3 ボックス表示では固定優先度で分類されており、いずれかのチップを編集すると正規化された 3 ボックス順序で保存されます。",
+    "boxes": {
+      "serverOnlyTitle": "ボックス 1：サーバー専用読み書き",
+      "syncOverrideTitle": "ボックス 2：双方向同期（例外救済）",
+      "localPrivateTitle": "ボックス 3：ローカル非公開（サーバー非表示・最優先）",
+      "examplesHint": "{{examples}}（Enter または | で分割。空白と波括弧内カンマを保持）",
+      "empty": "カスタムルールはまだありません",
+      "inputPlaceholder": "ルールを入力して Enter または | を押下",
+      "add": "追加",
+      "removeA11y": "ルール {{label}} を削除"
+    },
+    "batch": {
+      "title": "一括プレーンテキストルール（:server / :sync / :hide + | 区切り）",
+      "hint": "接頭辞のない行は既定で :server になります。コロン始まりのパスは ./:foo と記述してください。# コメントに対応します。",
+      "a11yLabel": "一括同期ルールテキスト",
+      "lineError": "{{line}} 行目：{{message}}"
+    },
+    "evaluator": {
+      "title": "リアルタイムパス評価ツール",
+      "inputA11y": "試算する相対パス",
+      "inputPlaceholder": "例：dist/docs/guide.md または bin/cli.js",
+      "isDirectory": "ディレクトリ",
+      "isGitTracked": "Git 追跡済み",
+      "resolvedMode": "最終モード：{{mode}}",
+      "matchedSource": "一致：{{source}}",
+      "gitYieldBanner": "Git 追跡ファイルの自動譲歩：組み込みプリセットのスキップを譲歩し、双方向同期を維持します。",
+      "pullToLocal": "ローカルへ回収",
+      "pushToRemote": "サーバーへ退避"
+    },
+    "trace": {
+      "defaultReason": "既定：双方向リアルタイム同期",
+      "coreLockedReason": "コア保護 ({{pattern}}) に一致したため、双方向同期に固定しました",
+      "presetYieldReason": "プリセット「{{label}}」({{pattern}}) に一致しましたが、Git 追跡ファイルのため自動で双方向同期を優先しました",
+      "presetMatchedReason": "プリセット「{{label}}」({{pattern}}) に一致 → {{mode}}",
+      "patchMatchedReason": "カスタムルール ({{pattern}}) に一致 → {{mode}}"
+    }
+  },
+  "sandbox": {
+    "title": "SSH サンドボックスと同期ルーティング",
+    "currentProject": "現在のプロジェクト：{{name}}（{{key}}）",
+    "hostContextLabel": "関連する SSH ホストコンテキスト",
+    "noHosts": "設定済みの SSH ホストはありません。",
+    "projectPatchTitle": "プロジェクト別同期ルーティングパッチ",
+    "clear": "クリア",
+    "savePatch": "パッチを保存",
+    "patchTip": "パッチはローカル保管庫にのみ保存され、リポジトリにルールファイルが書き込まれることはありません。",
+    "patchSaved": "プロジェクト同期パッチをローカル保管庫に保存しました。",
+    "patchCleared": "現在のプロジェクトのカスタム同期パッチをクリアしました。"
+  },
+  "migration": {
+    "title": "3 方向 Zstd LDM ライブディレクトリ移行コンソール",
+    "tip": "まず Dry Run 事前検証を実行し、オンライン SSH デーモン経由で自動ロールバック付きの無停止 3 段階移行を行えます。",
+    "directions": {
+      "RemoteOverlayToLocalBase": "ローカルへ回収",
+      "LocalBaseToRemoteOverlay": "サーバーへ退避",
+      "ReleaseToExternalTarget": "外部パスへリリース"
+    },
+    "relPathLabel": "相対パス",
+    "relPathA11y": "移行相対パス",
+    "relPathPlaceholder": "例：build-cache または dist",
+    "externalPathLabel": "サーバー上の実外部ターゲットパス",
+    "externalPathA11y": "外部ターゲットパス",
+    "keepSnapshotLabel": "移行元スナップショットを保持",
+    "zstdLevelLabel": "明示的 Zstd 圧縮レベル（空欄で自動調整 L3-L15）",
+    "zstdLevelA11y": "Zstd 圧縮レベル",
+    "zstdLevelPlaceholder": "1–19（任意）",
+    "zstdLevelInvalid": "Zstd 圧縮レベルは 1〜19 の整数で指定してください。",
+    "previewButton": "事前検証プラン (Dry Run)",
+    "runButton": "ライブ移行を実行",
+    "runningButton": "移行実行中…",
+    "statusCompleted": "ライブ移行が完了しました（{{id}}）",
+    "statusRolledBack": "ライブ移行を自動ロールバックしました（{{id}}）",
+    "statusPlanned": "事前検証プランを生成しました（{{id}}）",
+    "externalTargetLine": "外部ターゲット：{{path}}",
+    "compressionLine": "圧縮方式：{{strategy}}",
+    "zstdFixedStrategy": "zstd --long (128 MiB LDM、固定 L{{level}})",
+    "zstdAdaptiveStrategy": "zstd --long (128 MiB LDM、自動調整 L3-L15)",
+    "summaryTitle": "実行サマリー",
+    "summaryMetrics": "ファイル数：{{files}} · バイト数：{{bytes}} · Zstd：L{{level}} · ウォームチャンク：{{chunks}}",
+    "routeSwitchLine": "ルート切替：{{route}}",
+    "routeRolledBack": "変更なし（ロールバック済み）",
+    "routeExternal": "変更なし（外部リリース）",
+    "digestLine": "マニフェストダイジェスト：{{digest}}",
+    "digestPending": "未生成",
+    "targetLocalSidecar": "ローカル管理サイドカーディレクトリ",
+    "targetRemoteOverlay": "リモートローカルオーバーレイディレクトリ",
+    "targetExternalDir": "外部ディレクトリ {{path}}",
+    "phaseHeader": "フェーズ {{phase}}：{{name}}",
+    "phase1Name": "バックグラウンドストリーミング事前転送",
+    "phase1Desc": "Bulk 低優先レーンと zstd LDM を使用し、端末操作を妨げず {{relPath}} を {{target}} 一時領域へ同期します。",
+    "phase2Name": "書き込みバリア追いつき",
+    "phase2Desc": "{{relPath}} への新規書き込みを一時停止し、差分をフラッシュして開いているファイルハンドルを再バインドします。",
+    "phase3Name": "検証とアトミック切替",
+    "phase3Desc": "マニフェストと XXH3_128 ダイジェストを検証後、ルーティング表をアトミックに切り替え一時領域を掃除します。異常時は自動ロールバックします。",
+    "gitTrackedWarning": "Git 追跡対象のため現在は双方向同期が維持されています。移行後に作業ツリーの状態を確認してください。",
+    "rollbackWarning": "移行ダイジェストの検証に失敗したため、変更を自動ロールバックしました。"
+  },
+  "errors": {
+    "missingHostId": "ライブ移行を実行する前に対象 SSH ホストを選択してください（hostId が未指定です）。",
+    "missingLocalRoot": "ライブ移行を実行する前にローカルワークスペースルートを設定してください（localRootPath または hostRecord.vfs.localWorkspaceBaseDir が未設定です）。",
+    "hostOffline": "対象の SSH ホストがオフラインのためライブ移行を実行できません。先に接続してください。"
+  }
+}

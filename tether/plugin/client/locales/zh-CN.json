@@ -1,0 +1,265 @@
+{
+  "plugin": {
+    "settingsTitle": "SSH 远端主机",
+    "sandboxTitle": "SSH 沙箱与同步路由",
+    "openHostsCommand": "SSH 远端主机设置",
+    "openSandboxCommand": "打开 SSH 沙箱与同步路由"
+  },
+  "counts": {
+    "hosts_other": "{{count}} 台主机",
+    "patches_other": "{{count}} 个项目补丁",
+    "seconds_other": "{{count}} 秒"
+  },
+  "parentModes": {
+    "virtual_sandbox": "虚拟父级沙箱",
+    "real_parent": "真实父目录直映",
+    "repo_only": "仅仓库"
+  },
+  "siblingPolicies": {
+    "local_sidecar": "本机旁路落盘",
+    "remote_overlay": "远端本地直通"
+  },
+  "cipherPolicies": {
+    "auto": "自动优先硬件",
+    "plaintext": "纯明文"
+  },
+  "backupModes": {
+    "merge": "合并导入",
+    "replace": "覆盖替换"
+  },
+  "hosts": {
+    "screen": {
+      "title": "SSH 远端主机",
+      "refresh": "刷新",
+      "addHost": "新增主机",
+      "securityTip": "凭据仅以加密包保存于本机配置库，列表接口永不回传明文秘密。",
+      "empty": "尚未配置 SSH 主机。",
+      "savedMessage": "主机配置已加密保存。",
+      "deletedMessage": "主机已删除。",
+      "totpPreviewTitle": "实时 TOTP 验证码（{{algorithm}}）",
+      "totpRemaining": "剩余 {{remaining}} / 周期 {{period}}",
+      "exportedUriTitle": "已导出 otpauth:// 链接（请妥善保管）"
+    },
+    "card": {
+      "keyLabel": "密钥：{{value}}",
+      "passwordLabel": "密码：{{value}}",
+      "totpLabel": "TOTP：{{value}}",
+      "roamingLabel": "漫游：{{value}}",
+      "statusStored": "已存",
+      "statusNotConfigured": "未配置",
+      "statusEnabled": "启用",
+      "statusDisabled": "关闭",
+      "edit": "编辑",
+      "previewTotp": "预览验证码",
+      "exportUri": "导出 otpauth://",
+      "delete": "删除"
+    },
+    "editor": {
+      "titleEdit": "编辑 SSH 主机",
+      "titleCreate": "新增 SSH 主机",
+      "preserveSecretsTip": "编辑既有主机时，留空的私钥、口令、密码与 TOTP 字段将保留原值。",
+      "displayNameLabel": "显示名称",
+      "displayNamePlaceholder": "例如：内网开发堡垒机",
+      "targetLabel": "复合堡垒机地址（target）",
+      "fingerprintLabel": "固定主机指纹（可选 SHA256:...）",
+      "privateKeyLabel": "私钥（PuTTY .ppk v2/v3 或 OpenSSH PEM）",
+      "privateKeyPlaceholder": "粘贴私钥内容（保存后仅加密驻留本机）",
+      "clearPrivateKey": "清除已存私钥",
+      "passphraseLabel": "私钥解密口令",
+      "passphrasePlaceholder": "若私钥已加密请填写",
+      "clearPassphrase": "清除已存私钥口令",
+      "passwordLabel": "登录密码",
+      "passwordPlaceholder": "可选登录密码",
+      "clearPassword": "清除已存登录密码",
+      "appendOtpLabel": "密码末尾自动附加 OTP",
+      "totpPlaceholder": "Base32 密钥或 otpauth URI",
+      "clearTotp": "清除已存 TOTP",
+      "totpHintPlaceholder": "多账号迁移提示词（可选）",
+      "previewDraftTotp": "试算验证码",
+      "vfsEnabledLabel": "启用本机映射目录",
+      "parentModeLabel": "父目录模式",
+      "siblingPolicyLabel": "动态兄弟目录策略",
+      "cipherPolicyLabel": "块缓存加密策略",
+      "mcpAliasLabel": "中性桥接服务别名",
+      "roamingEnabledLabel": "启用个人配置漫游（自动隔离原位凭据）",
+      "roamingDirPlaceholder": "本机漫游配置目录（可选）",
+      "syncPolicyTitle": "主机级默认同步路由规则",
+      "saving": "保存中…",
+      "saveHost": "保存主机",
+      "cancel": "取消"
+    }
+  },
+  "backup": {
+    "title": "Argon2id + AES-256-GCM 整包凭据备份",
+    "subtitle": "含全部主机凭据、主机级及项目级同步路由补丁。",
+    "passwordPlaceholder": "输入备份口令（至少 4 位）",
+    "exportButton": "导出备份包",
+    "importButton": "导入备份包",
+    "payloadPlaceholder": "导出结果或待导入的 .enc.json 内容",
+    "exportSuccess": "已导出加密备份：{{hosts}}，{{patches}}。",
+    "importSuccess": "导入成功（{{mode}}）：当前共 {{hosts}}，{{patches}}。"
+  },
+  "syncPolicy": {
+    "guideTitle": "三态同步说明（固定优先级，无需手动排序）",
+    "priorityTip": "优先级固定为：默认双端同步 → 内置预设 → 框 1 仅在服务器独立读写 → 框 2 双端实时同步（例外捞回）→ 框 3 本机私密（最高优）；已入 Git 的文件遇内置预设跳过会自动让路。",
+    "modes": {
+      "sync": {
+        "label": "双端实时同步",
+        "summary": "全局默认；也可把已跳过目录里的少数文件单独同步回来，无需拆写父目录规则。",
+        "examplesTip": "例如：dist/**/*.md | docs/api.json"
+      },
+      "serverOnly": {
+        "label": "仅在服务器独立读写",
+        "summary": "适合平台强绑定依赖、编译产物、运行日志及服务器本地临时文件。",
+        "examplesTip": "例如：node_modules/ | target/ | bin/ | *.log | my build/"
+      },
+      "localPrivate": {
+        "label": "本机私密（对服务器隐藏）",
+        "summary": "最高优先级，适合私钥、生产环境密钥等敏感文件，即便在 Git 中也严格隐藏。",
+        "examplesTip": "例如：*.ppk | *.pem | *.key | .env.prod*"
+      }
+    },
+    "presetsTitle": "内置预设组",
+    "presetToggleA11y": "启用预设 {{label}}",
+    "expandMorePresets": "展开更多语言预设（Python / C-Zig / JVM）",
+    "collapseMorePresets": "收起更多语言预设（Python / C-Zig / JVM）",
+    "presets": {
+      "core": {
+        "label": "核心安全与版本历史",
+        "description": "锁定 .git 目录双端同步，屏蔽私钥文件，跳过本地套接字与 PID。"
+      },
+      "bunNode": {
+        "label": "Bun / Node.js 前端与工具链",
+        "description": "跳过常见依赖目录、打包输出与测试覆盖率缓存。"
+      },
+      "rust": {
+        "description": "跳过 Cargo 编译输出目录。"
+      },
+      "go": {
+        "description": "跳过编译产物与性能分析文件；保留 vendor/ 源码双端同步以支持离线构建。"
+      },
+      "envLogs": {
+        "label": "本地环境与日志",
+        "description": "跳过仅本机或服务器各自维护的 .env*.local 与运行日志。"
+      },
+      "python": {
+        "description": "按需启用：跳过虚拟环境与字节码/检查缓存。"
+      },
+      "cZig": {
+        "description": "按需启用：跳过 Zig/CMake 构建缓存与目标文件。"
+      },
+      "jvmGradle": {
+        "description": "按需启用：跳过 Gradle 缓存与构建输出目录。"
+      },
+      "agentRoamingAuth": {
+        "label": "漫游配置原位凭据保护",
+        "description": "仅用于个人配置漫游同步：保护目标机原位凭据与锁文件。"
+      }
+    },
+    "views": {
+      "chips": "三框胶囊视图",
+      "batch": "批量纯文本视图"
+    },
+    "normalizedNotice": "检测到非标准框序（orderedRules），三框胶囊视图已按固定优先级归类展示；编辑任意胶囊将按三框顺序归一化保存。",
+    "boxes": {
+      "serverOnlyTitle": "框 1：仅在服务器独立读写",
+      "syncOverrideTitle": "框 2：双端实时同步（例外捞回）",
+      "localPrivateTitle": "框 3：本机私密（对服务器隐藏，最高优）",
+      "examplesHint": "{{examples}}（按 Enter 或 | 拆分，保留空格与花括号逗号）",
+      "empty": "暂无自定义规则",
+      "inputPlaceholder": "输入规则后按 Enter 或 |",
+      "add": "添加",
+      "removeA11y": "删除规则 {{label}}"
+    },
+    "batch": {
+      "title": "批量纯文本规则（:server / :sync / :hide + | 分隔）",
+      "hint": "无前缀默认 :server；冒号开头字面路径请写 ./:foo；支持 # 注释。",
+      "a11yLabel": "批量同步规则文本",
+      "lineError": "第 {{line}} 行：{{message}}"
+    },
+    "evaluator": {
+      "title": "实时路径试算器",
+      "inputA11y": "试算相对路径",
+      "inputPlaceholder": "例如：dist/docs/guide.md 或 bin/cli.js",
+      "isDirectory": "是否目录",
+      "isGitTracked": "已入 Git",
+      "resolvedMode": "最终归属：{{mode}}",
+      "matchedSource": "命中：{{source}}",
+      "gitYieldBanner": "Git 已跟踪文件自动让路：内置预设跳过已让步，保留双端实时同步。",
+      "pullToLocal": "一键收纳回本机",
+      "pushToRemote": "一键卸载到服务器"
+    },
+    "trace": {
+      "defaultReason": "默认：双端实时同步",
+      "coreLockedReason": "命中核心保护 ({{pattern}})，锁定为双端实时同步",
+      "presetYieldReason": "命中内置预设「{{label}}」({{pattern}})，但文件受 Git 跟踪，自动让路保持双端实时同步",
+      "presetMatchedReason": "命中内置预设「{{label}}」({{pattern}}) → {{mode}}",
+      "patchMatchedReason": "命中自定义规则 ({{pattern}}) → {{mode}}"
+    }
+  },
+  "sandbox": {
+    "title": "SSH 沙箱与同步路由",
+    "currentProject": "当前项目：{{name}}（{{key}}）",
+    "hostContextLabel": "关联 SSH 主机上下文",
+    "noHosts": "暂无已配置 SSH 主机。",
+    "projectPatchTitle": "项目级同步路由补丁",
+    "clear": "清空",
+    "savePatch": "保存补丁",
+    "patchTip": "补丁仅存本机配置库，不会向代码仓库写入任何规则文件。",
+    "patchSaved": "项目级同步补丁已保存到本机配置库。",
+    "patchCleared": "已清除当前项目的自定义同步补丁。"
+  },
+  "migration": {
+    "title": "三向 Zstd LDM 目录热迁移控制台",
+    "tip": "可先执行 Dry Run 预检，再通过在线 SSH 守护进程执行三阶段无损热迁移与自动回滚。",
+    "directions": {
+      "RemoteOverlayToLocalBase": "收纳回本机",
+      "LocalBaseToRemoteOverlay": "卸载到服务器",
+      "ReleaseToExternalTarget": "释放到外部目录"
+    },
+    "relPathLabel": "相对路径",
+    "relPathA11y": "迁移相对路径",
+    "relPathPlaceholder": "例如：build-cache 或 dist",
+    "externalPathLabel": "服务器真实外部目标路径",
+    "externalPathA11y": "外部目标路径",
+    "keepSnapshotLabel": "保留源端快照",
+    "zstdLevelLabel": "显式 Zstd 压缩等级（留空则水位自适应 L3-L15）",
+    "zstdLevelA11y": "Zstd 压缩等级",
+    "zstdLevelPlaceholder": "1–19（可选）",
+    "zstdLevelInvalid": "Zstd 压缩等级必须为 1–19 的整数。",
+    "previewButton": "预检迁移计划 (Dry Run)",
+    "runButton": "立即执行热迁移",
+    "runningButton": "迁移执行中…",
+    "statusCompleted": "热迁移已完成（{{id}}）",
+    "statusRolledBack": "热迁移已自动回滚（{{id}}）",
+    "statusPlanned": "已生成预检迁移计划（{{id}}）",
+    "externalTargetLine": "外部目标：{{path}}",
+    "compressionLine": "压缩策略：{{strategy}}",
+    "zstdFixedStrategy": "zstd --long (128 MiB LDM, 固定 L{{level}})",
+    "zstdAdaptiveStrategy": "zstd --long (128 MiB LDM, 水位自适应 L3-L15)",
+    "summaryTitle": "执行摘要",
+    "summaryMetrics": "传输文件：{{files}} · 传输字节：{{bytes}} · Zstd：L{{level}} · 预热分块：{{chunks}}",
+    "routeSwitchLine": "路由切换：{{route}}",
+    "routeRolledBack": "未变更（已回滚）",
+    "routeExternal": "未变更（外部释放）",
+    "digestLine": "清单摘要：{{digest}}",
+    "digestPending": "未生成",
+    "targetLocalSidecar": "本机托管旁路目录",
+    "targetRemoteOverlay": "目标机本地直通目录",
+    "targetExternalDir": "目标机外部目录 {{path}}",
+    "phaseHeader": "阶段 {{phase}}：{{name}}",
+    "phase1Name": "后台流式预传",
+    "phase1Desc": "经 Bulk 低优车道使用 zstd LDM 流式同步 {{relPath}} 至 {{target}} 临时区，不阻塞终端交互。",
+    "phase2Name": "写屏障追平",
+    "phase2Desc": "短暂暂停 {{relPath}} 新写入，补传增量脏文件并重绑定已打开文件句柄。",
+    "phase3Name": "校验并原子切换",
+    "phase3Desc": "核对清单与 XXH3_128 摘要后原子翻转路由表并清理临时区；异常自动回滚。",
+    "gitTrackedWarning": "路径当前因受 Git 跟踪保留双端同步，迁移后请确认工作区状态。",
+    "rollbackWarning": "迁移摘要校验失败，已自动回滚。"
+  },
+  "errors": {
+    "missingHostId": "执行实时热迁移前请先选择目标 SSH 主机（缺少 hostId）。",
+    "missingLocalRoot": "执行实时热迁移前请配置本机工作区根目录（缺少 localRootPath 或 hostRecord.vfs.localWorkspaceBaseDir）。",
+    "hostOffline": "目标 SSH 主机当前未在线，无法执行实时热迁移，请先建立连接。"
+  }
+}

@@ -1,0 +1,63 @@
+Tether (hydev.tether) Free-to-Use and Evaluation Proprietary License
+
+Copyright (c) 2026-present He Yang (贺旸, @wildfire / HY-Dev). All Rights Reserved.
+
+1. Grant of Free-to-Use and Evaluation License
+----------------------------------------------
+Subject to strict compliance with this License, He Yang (贺旸, @wildfire /
+HY-Dev) grants end users a revocable, non-exclusive, non-transferable,
+non-sublicensable, royalty-free license to download, install, and execute
+official, unmodified binary releases of Tether (hydev.tether) solely for
+personal development and evaluation purposes.
+
+2. Reservation of All Other Rights and Restrictions
+---------------------------------------------------
+All Other Rights Reserved. All original code, binaries, documentation, assets,
+and derivative works comprising Tether (hydev.tether) and the `tether/`
+directory are proprietary property of He Yang (贺旸, @wildfire / HY-Dev).
+
+Except as expressly granted in Section 1 or required by applicable mandatory
+law, without prior express written permission from He Yang (贺旸, @wildfire /
+HY-Dev), you may not:
+  - reverse engineer, decompile, or disassemble any proprietary component of
+    Tether or `tether/`;
+  - remove, obscure, or alter any copyright, license, trademark, or attribution
+    notice in Tether or its accompanying documentation;
+  - copy, modify, merge, publish, repackage, redistribute, sublicense, rent,
+    lease, or sell any proprietary portion of Tether or `tether/`, in source or
+    object form; or
+  - offer, resell, or operate Tether as a commercial SaaS or managed hosting
+    service for third parties.
+
+3. Termination
+--------------
+This License terminates automatically without notice if you fail to comply with
+any of its terms. Upon termination, you must cease all use and destroy all
+copies of Tether in your possession or control.
+
+4. Disclaimer of Warranty and Limitation of Liability
+-----------------------------------------------------
+TETHER IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+LIMITATION OF LIABILITY: TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN
+NO EVENT SHALL HE YANG (贺旸, @wildfire / HY-Dev) BE LIABLE FOR ANY CLAIM,
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES, LOSS OF USE, DATA, OR
+PROFITS, OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT, ARISING IN ANY WAY
+OUT OF THE USE OF OR INABILITY TO USE TETHER, EVEN IF ADVISED OF THE POSSIBILITY
+OF SUCH DAMAGE.
+
+5. Upstream and Third-Party Components
+--------------------------------------
+Pursuant to the final paragraph of Section 4 of the Apache License, Version 2.0,
+the proprietary terms above apply to Tether as a derivative work as a whole and
+to all modifications and original additions made by He Yang (贺旸, @wildfire /
+HY-Dev), including `tether/`.
+
+Unmodified upstream Paseo components incorporated into this repository remain
+licensed under the Apache License, Version 2.0, as reproduced in the root
+`LICENSE` file and attributed in the root `NOTICE` file. Other third-party
+dependencies retain their respective original licenses.

@@ -1,0 +1,291 @@
+# Tether 3-OS real-device CI smoke workflow template (DEC-022).
+# Placed as .github/workflows/ci-smoke.yml in the public GitHub release repo only.
+name: Tether CI Smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 0.1.0)"
+        required: true
+        type: string
+      core_sha256:
+        description: "Pinned 64-char lowercase SHA-256 of tether-core-<ver>.tar.gz"
+        required: true
+        type: string
+      core_url:
+        description: "Optional HTTPS override URL for tether-core-<ver>.tar.gz"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  cache-core:
+    name: Cache verified tether-core in GitHub Actions Cache
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      CORE_SHA256: ${{ inputs.core_sha256 }}
+      CORE_URL_OVERRIDE: ${{ inputs.core_url }}
+      TETHER_CORE_DIST_BASE_URL: ${{ vars.TETHER_CORE_DIST_BASE_URL || 'https://cnb.cool/HY-Dev/tether-core-dist/-/releases/download' }}
+    steps:
+      - name: Validate workflow dispatch inputs
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ && "$VERSION" != *..* ]]
+          [[ "$CORE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          URL_RE='^https://[][A-Za-z0-9._~:/?#@!$&'\''()*+,=%-]+$'
+          if [ -n "${CORE_URL_OVERRIDE:-}" ]; then
+            [[ "$CORE_URL_OVERRIDE" =~ $URL_RE && "$CORE_URL_OVERRIDE" != *@* ]]
+          else
+            [[ "${TETHER_CORE_DIST_BASE_URL:-}" =~ ^https:// && "${TETHER_CORE_DIST_BASE_URL:-}" =~ $URL_RE && "${TETHER_CORE_DIST_BASE_URL:-}" != *@* ]]
+          fi
+          echo "cache_key=tether-core-${VERSION}-${CORE_SHA256}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout release repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
+      - name: Restore or save tether-core cache
+        id: core-cache
+        uses: actions/cache@v4
+        with:
+          path: tether/.core-cache
+          key: ${{ steps.validate.outputs.cache_key }}
+          enableCrossOsArchive: true
+
+      - name: Fetch or verify pinned tether-core tarball for cache
+        env:
+          CACHE_HIT: ${{ steps.core-cache.outputs.cache-hit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP_DEST="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DEST"' EXIT
+          if [ -z "${CORE_URL_OVERRIDE:-}" ] && [ "${CACHE_HIT:-}" = "true" ] && [ -f "tether/.core-cache/tether-core-${VERSION}.tar.gz" ]; then
+            (cd tether && bun scripts/release-fetch-core.ts \
+              --local-tarball ".core-cache/tether-core-${VERSION}.tar.gz" \
+              --sha256 "$CORE_SHA256" \
+              --dest "$TMP_DEST")
+            exit 0
+          fi
+          rm -rf tether/.core-cache
+          mkdir -p tether/.core-cache
+          SRC_URL="${CORE_URL_OVERRIDE:-${TETHER_CORE_DIST_BASE_URL}/tether-v${VERSION}/tether-core-${VERSION}.tar.gz}"
+          (cd tether && bun scripts/release-fetch-core.ts \
+            --url "$SRC_URL" \
+            --sha256 "$CORE_SHA256" \
+            --dest "$TMP_DEST" \
+            --save-core-dir ".core-cache")
+
+  smoke:
+    name: Smoke (${{ matrix.label }})
+    needs: cache-core
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux-x64
+            standalone_name: tether-linux-x64
+            desktop_args: --linux --x64
+            desktop_app_dir: tether/release/linux-unpacked
+          - os: windows-latest
+            label: win32-x64
+            standalone_name: tether-win32-x64.exe
+            desktop_args: --win --x64
+            desktop_app_dir: tether/release/win-unpacked
+          - os: macos-latest
+            label: darwin-arm64
+            standalone_name: tether-darwin-arm64
+            desktop_args: --mac --arm64
+            desktop_app_dir: tether/release/mac-arm64
+
+    env:
+      VERSION: ${{ inputs.version }}
+      CORE_SHA256: ${{ inputs.core_sha256 }}
+      CORE_URL_OVERRIDE: ${{ inputs.core_url }}
+      TETHER_CORE_DIST_BASE_URL: ${{ vars.TETHER_CORE_DIST_BASE_URL || 'https://cnb.cool/HY-Dev/tether-core-dist/-/releases/download' }}
+      ONNXRUNTIME_NODE_INSTALL: "skip"
+      NPM_CONFIG_AUDIT: "false"
+      NPM_CONFIG_FUND: "false"
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+    steps:
+      - name: Validate workflow dispatch inputs
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ && "$VERSION" != *..* ]]
+          [[ "$CORE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          URL_RE='^https://[][A-Za-z0-9._~:/?#@!$&'\''()*+,=%-]+$'
+          if [ -n "${CORE_URL_OVERRIDE:-}" ]; then
+            [[ "$CORE_URL_OVERRIDE" =~ $URL_RE && "$CORE_URL_OVERRIDE" != *@* ]]
+          else
+            [[ "${TETHER_CORE_DIST_BASE_URL:-}" =~ ^https:// && "${TETHER_CORE_DIST_BASE_URL:-}" =~ $URL_RE && "${TETHER_CORE_DIST_BASE_URL:-}" != *@* ]]
+          fi
+          echo "cache_key=tether-core-${VERSION}-${CORE_SHA256}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure Windows Defender exclusions
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          [string[]]$paths = @(
+            $env:GITHUB_WORKSPACE,
+            $env:RUNNER_TEMP,
+            $env:TEMP
+          ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
+          try {
+            if ($paths.Count -gt 0) { Add-MpPreference -ExclusionPath $paths }
+          } catch {
+            Write-Warning "Add-MpPreference -ExclusionPath failed: $($_.Exception.Message)"
+          }
+          try {
+            Add-MpPreference -ExclusionProcess @("node.exe", "bun.exe", "git.exe", "esbuild.exe")
+          } catch {
+            Write-Warning "Add-MpPreference -ExclusionProcess failed: $($_.Exception.Message)"
+          }
+
+      - name: Checkout release repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
+      - name: Install dependencies and build upstream artifacts
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build:app-deps
+          npm run build:server:clean
+          (cd packages/app && NODE_OPTIONS="--max-old-space-size=4096" npx expo export --platform web)
+          rm -rf packages/server/dist/server/web-ui
+          mkdir -p packages/server/dist/server
+          cp -R packages/app/dist packages/server/dist/server/web-ui
+          node scripts/precompress-assets.mjs packages/server/dist/server/web-ui
+          (cd tether && bun install --frozen-lockfile && bun run build:host)
+
+      - name: Restore verified tether-core from GitHub Actions Cache
+        uses: actions/cache/restore@v4
+        with:
+          path: tether/.core-cache
+          key: ${{ steps.validate.outputs.cache_key }}
+          enableCrossOsArchive: true
+
+      - name: Fetch and verify pinned tether-core tarball from CNB
+        shell: bash
+        run: |
+          set -euo pipefail
+          CORE_URL="${CORE_URL_OVERRIDE:-${TETHER_CORE_DIST_BASE_URL}/tether-v${VERSION}/tether-core-${VERSION}.tar.gz}"
+          cd tether
+          trap 'rm -rf .core-cache' EXIT
+          if [ -z "${CORE_URL_OVERRIDE:-}" ] && [ -f ".core-cache/tether-core-${VERSION}.tar.gz" ]; then
+            bun scripts/release-fetch-core.ts \
+              --local-tarball ".core-cache/tether-core-${VERSION}.tar.gz" \
+              --sha256 "${CORE_SHA256}"
+          else
+            bun scripts/release-fetch-core.ts \
+              --url "$CORE_URL" \
+              --sha256 "${CORE_SHA256}"
+          fi
+          rm -rf .core-cache
+          if [ "${RUNNER_OS:-}" = "macOS" ]; then
+            shopt -s nullglob
+            for ADDON in dist/native/*.darwin-*.node; do
+              codesign --force --sign - "$ADDON"
+            done
+          fi
+
+      - name: Run 9-locale i18n audit, full Bun test suite, and Linux large-heap spawn gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tether
+          bun run audit:i18n
+          NO_PROXY="127.0.0.1,localhost,::1" no_proxy="127.0.0.1,localhost,::1" bun test --timeout=30000
+          if [ "${RUNNER_OS:-}" = "Linux" ]; then
+            bun scripts/bench-linux-large-heap-spawn.ts --heap-mib=1536
+          else
+            bun scripts/bench-linux-large-heap-spawn.ts --dry-check
+          fi
+
+      - name: Run real Linux sshd + FUSE + dual-session E2E gate
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends openssh-server fuse3 && sudo mkdir -p -m 0755 /run/sshd
+          (cd tether && bun scripts/ci-linux-sshd-fuse-e2e.ts --require-fuse)
+
+      - name: Build Standalone Bun AOT binary (obfuscated) and run UI smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tether
+          mkdir -p release/smoke release/private-smoke
+          BIN="release/smoke/${{ matrix.standalone_name }}"
+          bun scripts/build-standalone.ts --obfuscate --out "$BIN" --private-map-out "release/private-smoke/${{ matrix.standalone_name }}.private.map"
+          if [ "${RUNNER_OS:-}" = "macOS" ]; then
+            codesign --force --sign - "$BIN"
+          fi
+          bun -e 'import { findBrowserExecutable } from "./scripts/ci-ui-smoke-e2e.ts"; process.exit(findBrowserExecutable() ? 0 : 1)' || (cd .. && npx playwright install chromium)
+          bun scripts/ci-ui-smoke-e2e.ts --mode=standalone --binary "$BIN"
+
+      - name: Build Electron Web UI and desktop main bundle
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf packages/app/dist
+          (cd packages/app && NODE_OPTIONS="--max-old-space-size=4096" npx cross-env PASEO_WEB_PLATFORM=electron npx expo export --platform web)
+          node scripts/precompress-assets.mjs packages/app/dist
+          npm run build:main --workspace=@getpaseo/desktop
+
+      - name: Build Desktop Electron unpacked directory
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd tether && bun scripts/build-desktop.ts --dir ${{ matrix.desktop_args }})
+          if [ "${RUNNER_OS:-}" = "macOS" ] && [ -d "tether/release/mac-arm64/Tether.app" ]; then
+            codesign --verify --deep --strict "tether/release/mac-arm64/Tether.app"
+          fi
+
+      - name: Run Desktop UI smoke (Linux xvfb)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v xvfb-run >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb xauth)
+          (cd tether && xvfb-run -a --server-args="-screen 0 1280x800x24" bun scripts/ci-ui-smoke-e2e.ts --mode=desktop --app-dir "../${{ matrix.desktop_app_dir }}")
+
+      - name: Run Desktop UI smoke (Windows / macOS)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd tether && bun scripts/ci-ui-smoke-e2e.ts --mode=desktop --app-dir "../${{ matrix.desktop_app_dir }}")
