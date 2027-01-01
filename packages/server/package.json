@@ -162,7 +162,7 @@
     "lru-cache": "11.5.1",
     "markdown-it": "10.0.0",
     "mnemonic-id": "3.2.7",
-    "node-pty": "1.2.0-beta.15",
+    "node-pty": "1.2.0-beta.19",
     "openai": "6.44.0",
     "p-limit": "7.3.0",
     "p-memoize": "8.0.0",
